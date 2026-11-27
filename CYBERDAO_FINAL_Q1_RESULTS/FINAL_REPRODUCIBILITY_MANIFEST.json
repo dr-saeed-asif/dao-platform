@@ -2137,5 +2137,22 @@
       }
     ]
   },
-  "closeout_addendum_utc": "2026-11-12T16:09:18.223565+00:00"
+  "closeout_addendum_utc": "2026-11-12T16:09:18.223565+00:00",
+  "release_commits": {
+    "tag": "paper-v2",
+    "recorded_utc": "2026-11-27T07:23:53.054286+00:00",
+    "dao": {
+      "repository": "dao-platform",
+      "branch": "fix/c2-production-auth-guards",
+      "content_commit": "319f9d1497000fedc7886e58e945dc357048e355",
+      "tag_points_to": "the commit that adds this release_commits block; its parent is content_commit"
+    },
+    "ai": {
+      "repository": "api-ai-server",
+      "branch": "feature/ai-backend-development",
+      "commit": "3f037e6ef8d357d3a2800342cc4d8781d6002b8f",
+      "tag_points_to": "commit"
+    },
+    "meaning": "Committed and tagged source for paper v2. Supersedes the uncommitted working-tree description in \"source\", which is kept as the historical record."
+  }
 }
