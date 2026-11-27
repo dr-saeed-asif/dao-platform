@@ -1,6 +1,7 @@
 import { GOVERNANCE_INDEXER_VERSION } from '../database/governance-indexer-version';
 import {
   Injectable,
+  BadRequestException,
   NotFoundException,
   ForbiddenException,
 } from '@nestjs/common';
@@ -72,6 +73,13 @@ export interface VerificationReport {
     status: 'complete' | 'partial' | 'unavailable';
     reason?: string;
   };
+  /** Chain head observed when the pin was chosen. */
+  head_block_number?: string;
+  /** Confirmations required below head (VERIFIER_FINALITY_DEPTH). */
+  finality_depth?: number;
+  pin_source?: 'operator' | 'indexer_checkpoint' | 'finalized_head';
+  /** head_block_number - block_number: how far the verified view trails head. */
+  staleness_blocks?: string;
   indexer_checkpoint?: IndexerCheckpoint;
   observed_at: string;
   proposal?: Record<string, unknown>;
@@ -84,6 +92,11 @@ export interface VerificationReport {
   scope: string;
   duration_ms?: number;
 }
+export interface VerifyOptions {
+  /** Operator-fixed block height; must not exceed head - finality depth. */
+  pinBlock?: string | bigint;
+}
+const DECIMAL = /^(0|[1-9][0-9]*)$/;
 const names = [
   'ProposalCreated',
   'MemberAssigned',
@@ -113,17 +126,78 @@ export class BlockchainVerificationService {
     });
   }
 
-  async verify(id: string, daoId?: string): Promise<VerificationReport> {
+  async verify(
+    id: string,
+    daoId?: string,
+    options: VerifyOptions = {},
+  ): Promise<VerificationReport> {
     const started = performance.now();
-    const db = this.postgres.database;
-    const p = await db
-      .selectFrom('proposals')
-      .selectAll()
-      .where('id', '=', id)
-      .executeTakeFirst();
-    if (!p) throw new NotFoundException('Proposal not found.');
-    if (daoId && daoId !== p.dao_id)
-      throw new ForbiddenException('Proposal is outside the selected DAO.');
+    const depthSetting = String(
+      this.config.get<string>('VERIFIER_FINALITY_DEPTH') ?? '0',
+    );
+    if (!DECIMAL.test(depthSetting))
+      throw new Error(
+        'VERIFIER_FINALITY_DEPTH must be a non-negative integer.',
+      );
+    const finalityDepth = BigInt(depthSetting);
+    if (options.pinBlock != null && !DECIMAL.test(String(options.pinBlock)))
+      throw new BadRequestException(
+        'pin_block must be a non-negative integer.',
+      );
+    // Every SQL fact the verifier compares is read from one REPEATABLE READ
+    // snapshot, before any RPC access, so checkpoint height, proposal row,
+    // assignments, votes and indexed events describe the same database state.
+    const sql = await this.postgres.database
+      .transaction()
+      .setIsolationLevel('repeatable read')
+      .setAccessMode('read only')
+      .execute(async (trx) => {
+        const p = await trx
+          .selectFrom('proposals')
+          .selectAll()
+          .where('id', '=', id)
+          .executeTakeFirst();
+        if (!p) throw new NotFoundException('Proposal not found.');
+        if (daoId && daoId !== p.dao_id)
+          throw new ForbiddenException('Proposal is outside the selected DAO.');
+        if (p.on_chain_id == null) return { p, published: false as const };
+        const checkpointRow = await trx
+          .selectFrom('indexer_checkpoints')
+          .selectAll()
+          .where('chain_id', '=', p.chain_id)
+          .where('contract_address', '=', p.contract_address)
+          .where('indexer_name', '=', 'governance-full')
+          .where('indexer_version', '=', GOVERNANCE_INDEXER_VERSION)
+          .executeTakeFirst();
+        const votes = await trx
+          .selectFrom('votes')
+          .selectAll()
+          .where('proposal_id', '=', id)
+          .execute();
+        const assignments = await trx
+          .selectFrom('proposal_assignments')
+          .selectAll()
+          .where('proposal_id', '=', id)
+          .where('assigned', '=', true)
+          .execute();
+        const stored = await trx
+          .selectFrom('governance_events')
+          .selectAll()
+          .where('chain_id', '=', p.chain_id)
+          .where('contract_address', '=', p.contract_address)
+          .where('proposal_id', '=', p.on_chain_id)
+          .where('canonical', '=', true)
+          .execute();
+        return {
+          p,
+          published: true as const,
+          checkpointRow,
+          votes,
+          assignments,
+          stored,
+        };
+      });
+    const { p } = sql;
     const report: VerificationReport = {
       status: 'unverified',
       dao_id: p.dao_id,
@@ -164,10 +238,11 @@ export class BlockchainVerificationService {
               }
             : {}),
       });
-    if (p.on_chain_id == null) {
+    if (!sql.published || p.on_chain_id == null) {
       report.errors.push('This proposal has no on-chain identifier.');
       return report;
     }
+    const { checkpointRow: row, votes, assignments, stored } = sql;
     if (
       String(p.chain_id) !== this.config.get<string>('CYBERCHAIN_CHAIN_ID') ||
       p.contract_address.toLowerCase() !==
@@ -185,16 +260,10 @@ export class BlockchainVerificationService {
         compare('chain_id', String(p.chain_id), actualChain);
         return report;
       }
-      const block = await this.rpc('eth_blockNumber', []);
-      const snapshot = await this.rpc('eth_getBlockByNumber', [block, false]);
-      if (
-        !snapshot?.hash ||
-        snapshot.number == null ||
-        BigInt(snapshot.number) !== BigInt(block)
-      )
-        throw new Error('Snapshot block unavailable or inconsistent');
-      report.block_number = BigInt(block).toString();
-      report.block_hash = snapshot.hash;
+      const head = BigInt(await this.rpc('eth_blockNumber', []));
+      const finalHead = head - finalityDepth;
+      report.head_block_number = head.toString();
+      report.finality_depth = Number(finalityDepth);
       const checkpoint: IndexerCheckpoint = {
         indexer_name: 'governance-full',
         indexer_version: GOVERNANCE_INDEXER_VERSION,
@@ -202,65 +271,113 @@ export class BlockchainVerificationService {
         reason: 'No checkpoint for this chain, contract and indexer version.',
       };
       report.indexer_checkpoint = checkpoint;
-      try {
-        const row = await db
-          .selectFrom('indexer_checkpoints')
-          .selectAll()
-          .where('chain_id', '=', p.chain_id)
-          .where('contract_address', '=', p.contract_address)
-          .where('indexer_name', '=', 'governance-full')
-          .where('indexer_version', '=', GOVERNANCE_INDEXER_VERSION)
-          .executeTakeFirst();
-        if (row) {
-          const height = String(row.processed_block_number);
-          checkpoint.status = 'invalid';
-          checkpoint.reason = 'Invalid checkpoint height or hash.';
-          if (/^(0|[1-9][0-9]*)$/.test(height)) {
-            checkpoint.processed_block_number = height;
-            if (row.updated_at != null) {
-              const updated = new Date(row.updated_at);
-              if (Number.isFinite(updated.getTime()))
-                checkpoint.updated_at = updated.toISOString();
-            }
-            checkpoint.processed_block_hash = row.processed_block_hash;
-            const delta = BigInt(block) - BigInt(height);
-            checkpoint.lag_blocks = delta.toString();
-            checkpoint.status =
-              delta < 0n ? 'ahead' : delta > 0n ? 'lagging' : 'current';
-            checkpoint.reason =
-              delta < 0n
-                ? 'SQL is newer than the pinned block; historical SQL is unavailable.'
-                : delta > 0n
-                  ? 'Indexer has not covered the pinned block.'
-                  : 'Indexer scan height equals the pinned block; this does not establish event completeness.';
-            if (row.processed_block_hash != null) {
-              const anchor =
-                delta === 0n
-                  ? snapshot
-                  : await this.rpc('eth_getBlockByNumber', [
-                      toBeHex(BigInt(height)),
-                      false,
-                    ]);
-              if (
-                !/^0x[0-9a-f]{64}$/i.test(row.processed_block_hash) ||
-                !anchor?.hash ||
-                anchor.number == null ||
-                BigInt(anchor.number) !== BigInt(height) ||
-                anchor.hash.toLowerCase() !==
-                  row.processed_block_hash.toLowerCase()
-              ) {
-                checkpoint.status = 'invalid';
-                checkpoint.reason =
-                  'Checkpoint hash is invalid or differs from the canonical chain.';
-              }
-            } else
-              checkpoint.reason +=
-                ' Checkpoint hash not recorded; canonical anchoring unavailable.';
+      const height =
+        row && DECIMAL.test(String(row.processed_block_number))
+          ? BigInt(String(row.processed_block_number))
+          : undefined;
+      if (row) {
+        checkpoint.status = 'invalid';
+        checkpoint.reason = 'Invalid checkpoint height or hash.';
+        if (height !== undefined) {
+          checkpoint.processed_block_number = height.toString();
+          if (row.updated_at != null) {
+            const updated = new Date(row.updated_at);
+            if (Number.isFinite(updated.getTime()))
+              checkpoint.updated_at = updated.toISOString();
           }
+          checkpoint.processed_block_hash = row.processed_block_hash;
         }
-      } catch {
-        checkpoint.status = 'unavailable';
-        checkpoint.reason = 'Checkpoint query or canonical block read failed.';
+      }
+      const blockAt = (n: bigint) =>
+        this.rpc('eth_getBlockByNumber', [toBeHex(n), false]);
+      const hashOk = (block: any) =>
+        row?.processed_block_hash != null &&
+        /^0x[0-9a-f]{64}$/i.test(row.processed_block_hash) &&
+        !!block?.hash &&
+        block.number != null &&
+        BigInt(block.number) === height &&
+        block.hash.toLowerCase() === row.processed_block_hash.toLowerCase();
+      // Canonical anchoring of the checkpoint hash, fetched at most once.
+      // ok=undefined means the canonical block read itself failed.
+      let anchor: { ok?: boolean; block?: any } | undefined;
+      const anchorCheckpoint = async (known?: any) => {
+        if (anchor || height === undefined || row?.processed_block_hash == null)
+          return anchor;
+        try {
+          const block = known ?? (await blockAt(height));
+          anchor = { ok: hashOk(block), block };
+        } catch {
+          anchor = {};
+        }
+        return anchor;
+      };
+      // Pin = operator pin, else min(head - depth, checkpoint). The checkpoint
+      // only lowers the pin when its hash is anchored to the canonical chain;
+      // an unanchored height is not trusted to choose the comparison block.
+      let pin: bigint;
+      if (options.pinBlock != null) {
+        pin = BigInt(String(options.pinBlock));
+        report.pin_source = 'operator';
+        if (pin > finalHead) {
+          report.errors.push(
+            'Operator pin is beyond the finalized head (head - finality depth); no verification is claimed.',
+          );
+          report.duration_ms = performance.now() - started;
+          return report;
+        }
+      } else {
+        if (finalHead < 0n)
+          throw new Error('Chain is shorter than the finality depth');
+        pin = finalHead;
+        report.pin_source = 'finalized_head';
+        if (
+          height !== undefined &&
+          height < finalHead &&
+          (await anchorCheckpoint())?.ok
+        ) {
+          pin = height;
+          report.pin_source = 'indexer_checkpoint';
+        }
+      }
+      const block = toBeHex(pin);
+      const snapshot =
+        anchor?.block && pin === height ? anchor.block : await blockAt(pin);
+      if (
+        !snapshot?.hash ||
+        snapshot.number == null ||
+        BigInt(snapshot.number) !== pin
+      )
+        throw new Error('Snapshot block unavailable or inconsistent');
+      report.block_number = pin.toString();
+      report.block_hash = snapshot.hash;
+      report.staleness_blocks = (head - pin).toString();
+      if (row && height !== undefined) {
+        const delta = pin - height;
+        checkpoint.lag_blocks = delta.toString();
+        checkpoint.status =
+          delta < 0n ? 'ahead' : delta > 0n ? 'lagging' : 'current';
+        checkpoint.reason =
+          delta < 0n
+            ? 'SQL is newer than the pinned block; historical SQL is unavailable.'
+            : delta > 0n
+              ? 'Indexer has not covered the pinned block.'
+              : 'Indexer scan height equals the pinned block; this does not establish event completeness.';
+        if (row.processed_block_hash != null) {
+          const result = await anchorCheckpoint(
+            height === pin ? snapshot : undefined,
+          );
+          if (result?.ok === undefined) {
+            checkpoint.status = 'unavailable';
+            checkpoint.reason =
+              'Checkpoint query or canonical block read failed.';
+          } else if (!result.ok) {
+            checkpoint.status = 'invalid';
+            checkpoint.reason =
+              'Checkpoint hash is invalid or differs from the canonical chain.';
+          }
+        } else
+          checkpoint.reason +=
+            ' Checkpoint hash not recorded; canonical anchoring unavailable.';
       }
       report.comparisons.push({
         field: 'indexer_checkpoint',
@@ -373,18 +490,7 @@ export class BlockchainVerificationService {
           String((await call('optionVoteCount', [p.on_chain_id, i]))[0]),
         ),
       );
-      const votes = await db
-        .selectFrom('votes')
-        .selectAll()
-        .where('proposal_id', '=', id)
-        .execute();
       compare('public.votes.count', votes.length, live.voteCount);
-      const assignments = await db
-        .selectFrom('proposal_assignments')
-        .selectAll()
-        .where('proposal_id', '=', id)
-        .where('assigned', '=', true)
-        .execute();
       compare(
         'public.proposal_assignments.count',
         assignments.length,
@@ -402,14 +508,6 @@ export class BlockchainVerificationService {
           count,
         ),
       );
-      const stored = await db
-        .selectFrom('governance_events')
-        .selectAll()
-        .where('chain_id', '=', p.chain_id)
-        .where('contract_address', '=', p.contract_address)
-        .where('proposal_id', '=', p.on_chain_id)
-        .where('canonical', '=', true)
-        .execute();
       const creation = stored.find((e) => e.event_name === 'ProposalCreated');
       const from = creation
         ? BigInt(String(creation.block_number))
@@ -421,7 +519,7 @@ export class BlockchainVerificationService {
           zeroPadValue(toBeHex(BigInt(p.on_chain_id)), 32),
         ];
         const pageSize = 1000n;
-        const target = BigInt(block);
+        const target = pin;
         const maxPages = 5000;
         const progress: NonNullable<VerificationReport['event_scan']> = {
           from_block: from.toString(),
@@ -478,7 +576,8 @@ export class BlockchainVerificationService {
                   (log.address != null &&
                     String(log.address).toLowerCase() !==
                       p.contract_address.toLowerCase()) ||
-                  log.topics?.[1]?.toLowerCase() !== String(topics[1]).toLowerCase() ||
+                  log.topics?.[1]?.toLowerCase() !==
+                    String(topics[1]).toLowerCase() ||
                   !this.abi.parseLog(log)
                 )
                   throw new Error('Invalid event in log page');
@@ -627,9 +726,9 @@ export class BlockchainVerificationService {
           (checkpoint.status === 'current' || checkpoint.status === 'lagging')
         ) {
           const covered =
-            BigInt(checkpoint.processed_block_number!) < BigInt(block)
+            BigInt(checkpoint.processed_block_number!) < pin
               ? BigInt(checkpoint.processed_block_number!)
-              : BigInt(block);
+              : pin;
           compare(
             'governance_events.count',
             stored.filter(
@@ -773,7 +872,7 @@ export class BlockchainVerificationService {
             BigInt(receipt.status) === 1n &&
             String(receipt.to).toLowerCase() ===
               p.contract_address.toLowerCase() &&
-            BigInt(receipt.blockNumber) <= BigInt(block) &&
+            BigInt(receipt.blockNumber) <= pin &&
             matchingEvents.every((e) => e.block_hash === receipt.blockHash);
           report.transactions.push({
             hash,

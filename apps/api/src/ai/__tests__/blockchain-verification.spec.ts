@@ -48,6 +48,7 @@ function fixture(
     processed_block_number: '100',
     processed_block_hash: blockHash,
   },
+  cfg: ConfigService = config,
 ) {
   const encoded = abi.encodeEventLog(abi.getEvent('ProposalCreated')!, [
     '28',
@@ -78,7 +79,15 @@ function fixture(
     block_hash: blockHash,
     event_args: args,
   };
-  const db = {
+  const db: any = {
+    transaction: jest.fn(() => {
+      const builder: any = {
+        setIsolationLevel: jest.fn(() => builder),
+        setAccessMode: jest.fn(() => builder),
+        execute: (fn: (trx: any) => unknown) => fn(db),
+      };
+      return builder;
+    }),
     selectFrom: jest.fn((table: string) => {
       const q: any = {
         selectAll: () => q,
@@ -96,7 +105,7 @@ function fixture(
   };
   const service = new BlockchainVerificationService(
     { database: db } as any,
-    config,
+    cfg,
   );
   const rpc = jest
     .spyOn(service as any, 'rpc')
@@ -667,5 +676,202 @@ describe('Freshness observability boundary', () => {
     expect(second.block_number).toBe(first.block_number);
     expect(second.block_hash).toBe(first.block_hash);
     expect(staleScenario.rpc.mock.calls).toEqual(healthy.rpc.mock.calls);
+  });
+});
+
+describe('Finality depth, checkpoint pin and operator pin', () => {
+  const hashAt = (n: bigint | number) =>
+    '0x' + BigInt(n).toString(16).padStart(64, '0');
+  function pinned({
+    head,
+    depth = 0,
+    checkpoint,
+    anchored = true,
+  }: {
+    head: number;
+    depth?: number;
+    checkpoint: number | null;
+    anchored?: boolean;
+  }) {
+    const cfg = new ConfigService({
+      CYBERCHAIN_CHAIN_ID: '1212',
+      GOVERNANCE_CONTRACT_ADDRESS: contract,
+      GOVERNANCE_DEPLOYMENT_BLOCK: '1',
+      VERIFIER_FINALITY_DEPTH: String(depth),
+    });
+    const f = fixture(
+      {},
+      true,
+      checkpoint == null
+        ? null
+        : {
+            processed_block_number: String(checkpoint),
+            processed_block_hash: anchored ? hashAt(checkpoint) : null,
+          },
+      cfg,
+    );
+    const original = f.rpc.getMockImplementation()!;
+    f.rpc.mockImplementation(async (...args: any[]) => {
+      const [method, params] = args;
+      if (method === 'eth_blockNumber') return '0x' + head.toString(16);
+      if (method === 'eth_getBlockByNumber') {
+        const n = BigInt(params[0]);
+        if (n > BigInt(head)) return null;
+        return { hash: hashAt(n), number: params[0], timestamp: '0xbb8' };
+      }
+      return original(...args);
+    });
+    const callBlocks = () =>
+      f.rpc.mock.calls
+        .filter((c) => c[0] === 'eth_call')
+        .map((c) => BigInt((c[1] as any[])[1]));
+    const logTargets = () =>
+      f.rpc.mock.calls
+        .filter((c) => c[0] === 'eth_getLogs')
+        .map((c) => Number(BigInt((c[1] as any[])[0].toBlock)));
+    return { ...f, callBlocks, logTargets };
+  }
+
+  it('pins head - depth when finality depth > 0 and never reads state at head', async () => {
+    const { service, callBlocks, logTargets } = pinned({
+      head: 112,
+      depth: 12,
+      checkpoint: 100,
+    });
+    const result = await service.verify('p');
+    expect(result).toMatchObject({
+      status: 'verified',
+      block_number: '100',
+      block_hash: hashAt(100),
+      head_block_number: '112',
+      finality_depth: 12,
+      pin_source: 'finalized_head',
+      staleness_blocks: '12',
+      indexer_checkpoint: { status: 'current', lag_blocks: '0' },
+    });
+    expect(callBlocks().length).toBeGreaterThan(0);
+    expect(callBlocks().every((b) => b === 100n)).toBe(true);
+    expect(Math.max(...logTargets())).toBe(100);
+  });
+
+  it('pins to an anchored checkpoint that is behind head - depth', async () => {
+    const { service, callBlocks, logTargets } = pinned({
+      head: 150,
+      depth: 5,
+      checkpoint: 100,
+    });
+    const result = await service.verify('p');
+    expect(result).toMatchObject({
+      status: 'verified',
+      block_number: '100',
+      pin_source: 'indexer_checkpoint',
+      staleness_blocks: '50',
+      indexer_checkpoint: { status: 'current', processed_block_number: '100' },
+    });
+    expect(callBlocks().every((b) => b === 100n)).toBe(true);
+    expect(Math.max(...logTargets())).toBe(100);
+  });
+
+  it('does not let an unanchored checkpoint choose the pin', async () => {
+    const { service } = pinned({
+      head: 150,
+      checkpoint: 100,
+      anchored: false,
+    });
+    const result = await service.verify('p');
+    expect(result).toMatchObject({
+      block_number: '150',
+      pin_source: 'finalized_head',
+      staleness_blocks: '0',
+      indexer_checkpoint: { status: 'lagging', lag_blocks: '50' },
+    });
+    expect(result.status).not.toBe('verified');
+  });
+
+  it('pins head - depth and reports SQL ahead when the checkpoint is past it', async () => {
+    const { service, callBlocks } = pinned({
+      head: 150,
+      depth: 30,
+      checkpoint: 140,
+    });
+    const result = await service.verify('p');
+    expect(result).toMatchObject({
+      status: 'unverified',
+      block_number: '120',
+      pin_source: 'finalized_head',
+      staleness_blocks: '30',
+      indexer_checkpoint: { status: 'ahead', lag_blocks: '-20' },
+    });
+    expect(callBlocks().every((b) => b === 120n)).toBe(true);
+  });
+
+  it('honours a fixed operator pin', async () => {
+    const { service, callBlocks } = pinned({
+      head: 150,
+      depth: 10,
+      checkpoint: 100,
+    });
+    const result = await service.verify('p', 'dao', { pinBlock: '100' });
+    expect(result).toMatchObject({
+      status: 'verified',
+      block_number: '100',
+      block_hash: hashAt(100),
+      pin_source: 'operator',
+      staleness_blocks: '50',
+      indexer_checkpoint: { status: 'current' },
+    });
+    expect(callBlocks().every((b) => b === 100n)).toBe(true);
+  });
+
+  it('refuses an operator pin beyond head - depth without reading state', async () => {
+    const { service, callBlocks } = pinned({
+      head: 150,
+      depth: 10,
+      checkpoint: 100,
+    });
+    const result = await service.verify('p', 'dao', { pinBlock: '141' });
+    expect(result.status).toBe('unverified');
+    expect(result.block_number).toBeUndefined();
+    expect(result.errors.join(' ')).toContain('beyond the finalized head');
+    expect(callBlocks()).toHaveLength(0);
+  });
+
+  it('rejects a malformed operator pin before any SQL or RPC access', async () => {
+    const { service, rpc, db } = pinned({ head: 150, checkpoint: 100 });
+    await expect(
+      service.verify('p', 'dao', { pinBlock: '0x10' }),
+    ).rejects.toThrow('pin_block');
+    expect(db.transaction).not.toHaveBeenCalled();
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('reads checkpoint, proposal, assignments and votes in one REPEATABLE READ transaction before RPC', async () => {
+    const { service, rpc, db } = pinned({ head: 150, checkpoint: 100 });
+    await service.verify('p');
+    expect(db.transaction).toHaveBeenCalledTimes(1);
+    const builder = db.transaction.mock.results[0].value;
+    expect(builder.setIsolationLevel).toHaveBeenCalledWith('repeatable read');
+    expect(builder.setAccessMode).toHaveBeenCalledWith('read only');
+    const tables = db.selectFrom.mock.calls.map((c: any[]) => c[0]);
+    expect(tables).toEqual(
+      expect.arrayContaining([
+        'proposals',
+        'indexer_checkpoints',
+        'votes',
+        'proposal_assignments',
+      ]),
+    );
+    const lastSql = Math.max(...db.selectFrom.mock.invocationCallOrder);
+    expect(lastSql).toBeLessThan(Math.min(...rpc.mock.invocationCallOrder));
+  });
+
+  it('passes pin_block from the internal endpoint to the verifier', async () => {
+    const { service } = pinned({ head: 150, depth: 10, checkpoint: 100 });
+    const spy = jest.spyOn(service, 'verify');
+    const controller = new BlockchainVerificationController(service, config);
+    await expect(
+      controller.verify('p', 'dao', 'Bearer test-operator-token', '100'),
+    ).resolves.toMatchObject({ pin_source: 'operator', block_number: '100' });
+    expect(spy).toHaveBeenCalledWith('p', 'dao', { pinBlock: '100' });
   });
 });
