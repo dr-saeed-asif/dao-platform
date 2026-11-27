@@ -1,0 +1,11 @@
+{
+ "active_assignments": 109,
+ "without_active_chain_event": [
+  {
+   "row_id": "196",
+   "proposal_id": "d79ac7ba-c040-4e5e-9ee5-ebdbfa1d5a21",
+   "on_chain_id": "32",
+   "tx": "0xd5110675bec8f4a3d11597a7ab480250e352961de346fc63a67b6661f3d09957"
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+{
+  "transaction_hash": "0xd5110675bec8f4a3d11597a7ab480250e352961de346fc63a67b6661f3d09957",
+  "receipt_status": "0x0",
+  "block_number": "19347983",
+  "logs": 0,
+  "to_matches_contract": true,
+  "input_selector": "0xbbba6496",
+  "gas_used": "27210",
+  "gas_limit": "6000000"
+}
