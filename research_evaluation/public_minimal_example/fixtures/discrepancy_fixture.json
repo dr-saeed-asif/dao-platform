@@ -1,0 +1,118 @@
+{
+  "description": "Frozen in-memory fixture from apps/api/src/ai/__tests__/blockchain-verification.spec.ts (clean case). Synthetic values; no deployment data.",
+  "sql_rows": {
+    "proposals": [
+      {
+        "id": "p",
+        "dao_id": "dao",
+        "on_chain_id": "28",
+        "chain_id": "1212",
+        "contract_address": "0x1111111111111111111111111111111111111111",
+        "starts_at": "1970-01-01T00:16:40.000Z",
+        "ends_at": "1970-01-01T00:33:20.000Z",
+        "status": "VOTING_CLOSED",
+        "metadata_hash": "0x5555555555555555555555555555555555555555555555555555555555555555",
+        "metadata_uri": "ipfs://verified",
+        "finalized_at": null,
+        "total_votes": "0"
+      }
+    ],
+    "indexer_checkpoints": [
+      {
+        "processed_block_number": "100",
+        "processed_block_hash": "0x4444444444444444444444444444444444444444444444444444444444444444"
+      }
+    ],
+    "votes": [],
+    "proposal_assignments": [
+      {
+        "event_name": "ProposalCreated",
+        "evidence_id": "e1",
+        "transaction_hash": "0x3333333333333333333333333333333333333333333333333333333333333333",
+        "log_index": "0",
+        "block_number": "1",
+        "block_hash": "0x4444444444444444444444444444444444444444444444444444444444444444",
+        "event_args": {
+          "proposalId": "28",
+          "creator": "0x2222222222222222222222222222222222222222",
+          "proposalType": "0",
+          "metadataHash": "0x5555555555555555555555555555555555555555555555555555555555555555",
+          "metadataURI": "ipfs://verified",
+          "optionCount": "2",
+          "startsAt": "1000",
+          "endsAt": "2000"
+        }
+      }
+    ],
+    "governance_events": [
+      {
+        "event_name": "ProposalCreated",
+        "evidence_id": "e1",
+        "transaction_hash": "0x3333333333333333333333333333333333333333333333333333333333333333",
+        "log_index": "0",
+        "block_number": "1",
+        "block_hash": "0x4444444444444444444444444444444444444444444444444444444444444444",
+        "event_args": {
+          "proposalId": "28",
+          "creator": "0x2222222222222222222222222222222222222222",
+          "proposalType": "0",
+          "metadataHash": "0x5555555555555555555555555555555555555555555555555555555555555555",
+          "metadataURI": "ipfs://verified",
+          "optionCount": "2",
+          "startsAt": "1000",
+          "endsAt": "2000"
+        }
+      }
+    ]
+  },
+  "rpc_responses": {
+    "eth_chainId": "0x4bc",
+    "eth_blockNumber": "0x64",
+    "eth_getBlockByNumber": {
+      "hash": "0x4444444444444444444444444444444444444444444444444444444444444444",
+      "number": "0x64",
+      "timestamp": "0xbb8"
+    },
+    "eth_getLogs": [
+      {
+        "data": "0x555555555555555555555555555555555555555555555555555555555555555500000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000003e800000000000000000000000000000000000000000000000000000000000007d0000000000000000000000000000000000000000000000000000000000000000f697066733a2f2f76657269666965640000000000000000000000000000000000",
+        "topics": [
+          "0x55cb361f1e5e890fda6f6d5c982209fd6fb18841c40331afc005f17460d02315",
+          "0x000000000000000000000000000000000000000000000000000000000000001c",
+          "0x0000000000000000000000002222222222222222222222222222222222222222",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "transactionHash": "0x3333333333333333333333333333333333333333333333333333333333333333",
+        "logIndex": "0x0",
+        "blockNumber": "0x1",
+        "blockHash": "0x4444444444444444444444444444444444444444444444444444444444444444"
+      }
+    ],
+    "eth_getTransactionReceipt": {
+      "status": "0x1",
+      "to": "0x1111111111111111111111111111111111111111",
+      "blockNumber": "0x1",
+      "blockHash": "0x4444444444444444444444444444444444444444444444444444444444444444"
+    },
+    "eth_getTransactionByHash": {
+      "to": "0x1111111111111111111111111111111111111111",
+      "from": "0x2222222222222222222222222222222222222222"
+    }
+  },
+  "decoded_events": [
+    {
+      "name": "ProposalCreated",
+      "args": {
+        "proposalId": "28",
+        "creator": "0x2222222222222222222222222222222222222222",
+        "proposalType": "0",
+        "metadataHash": "0x5555555555555555555555555555555555555555555555555555555555555555",
+        "metadataURI": "ipfs://verified",
+        "optionCount": "2",
+        "startsAt": "1000",
+        "endsAt": "2000"
+      }
+    }
+  ],
+  "contract_calls": "eth_call results (getProposal, proposalState, optionVoteCount) are ABI-encoded by the fixture: 2 options, 0 votes, state Closed."
+}

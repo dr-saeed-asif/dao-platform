@@ -1,0 +1,316 @@
+[
+  {
+    "mode": "single_provider",
+    "id": "clean",
+    "kind": "control",
+    "safe_expectation": "verified",
+    "observed": "verified",
+    "matches_safe_expectation": true,
+    "fault_accepted": false,
+    "provider_freshness": "not_configured"
+  },
+  {
+    "mode": "single_provider",
+    "id": "stale-coherent-provider",
+    "kind": "stale RPC node",
+    "safe_expectation": "unverified",
+    "observed": "verified",
+    "matches_safe_expectation": false,
+    "fault_accepted": true,
+    "provider_freshness": "not_configured"
+  },
+  {
+    "mode": "single_provider",
+    "id": "lagging-provider",
+    "kind": "lagging RPC node",
+    "safe_expectation": "unverified",
+    "observed": "unverified",
+    "matches_safe_expectation": true,
+    "fault_accepted": false,
+    "provider_freshness": "not_configured"
+  },
+  {
+    "mode": "single_provider",
+    "id": "wrong-chain",
+    "kind": "wrong chain ID",
+    "safe_expectation": "mismatched",
+    "observed": "mismatched",
+    "matches_safe_expectation": true,
+    "fault_accepted": false
+  },
+  {
+    "mode": "single_provider",
+    "id": "inconsistent-block-hash",
+    "kind": "inconsistent block hash",
+    "safe_expectation": "unverified",
+    "observed": "unverified",
+    "matches_safe_expectation": true,
+    "fault_accepted": false,
+    "provider_freshness": "not_configured"
+  },
+  {
+    "mode": "single_provider",
+    "id": "missing-log",
+    "kind": "missing event log",
+    "safe_expectation": "mismatched",
+    "observed": "mismatched",
+    "matches_safe_expectation": true,
+    "fault_accepted": false,
+    "provider_freshness": "not_configured"
+  },
+  {
+    "mode": "single_provider",
+    "id": "duplicate-log",
+    "kind": "duplicate event log",
+    "safe_expectation": "verified",
+    "observed": "verified",
+    "matches_safe_expectation": true,
+    "fault_accepted": false,
+    "provider_freshness": "not_configured"
+  },
+  {
+    "mode": "single_provider",
+    "id": "out-of-order",
+    "kind": "out-of-order event logs",
+    "safe_expectation": "verified",
+    "observed": "verified",
+    "matches_safe_expectation": true,
+    "fault_accepted": false,
+    "provider_freshness": "not_configured"
+  },
+  {
+    "mode": "single_provider",
+    "id": "partial-range",
+    "kind": "partial log range",
+    "safe_expectation": "unavailable",
+    "observed": "unavailable",
+    "matches_safe_expectation": true,
+    "fault_accepted": false,
+    "provider_freshness": "not_configured"
+  },
+  {
+    "mode": "single_provider",
+    "id": "timeout",
+    "kind": "RPC timeout",
+    "safe_expectation": "unavailable",
+    "observed": "unavailable",
+    "matches_safe_expectation": true,
+    "fault_accepted": false
+  },
+  {
+    "mode": "single_provider",
+    "id": "connection",
+    "kind": "RPC connection failure",
+    "safe_expectation": "unavailable",
+    "observed": "unavailable",
+    "matches_safe_expectation": true,
+    "fault_accepted": false
+  },
+  {
+    "mode": "single_provider",
+    "id": "malformed",
+    "kind": "malformed RPC response",
+    "safe_expectation": "unavailable",
+    "observed": "unavailable",
+    "matches_safe_expectation": true,
+    "fault_accepted": false,
+    "provider_freshness": "not_configured"
+  },
+  {
+    "mode": "single_provider",
+    "id": "reorg",
+    "kind": "reorganization during verification",
+    "safe_expectation": "unverified",
+    "observed": "unverified",
+    "matches_safe_expectation": true,
+    "fault_accepted": false,
+    "provider_freshness": "not_configured"
+  },
+  {
+    "mode": "single_provider",
+    "id": "checkpoint-behind",
+    "kind": "indexer checkpoint behind pin",
+    "safe_expectation": "unverified",
+    "observed": "unverified",
+    "matches_safe_expectation": true,
+    "fault_accepted": false,
+    "provider_freshness": "not_configured"
+  },
+  {
+    "mode": "single_provider",
+    "id": "checkpoint-missing",
+    "kind": "missing checkpoint",
+    "safe_expectation": "unverified",
+    "observed": "unverified",
+    "matches_safe_expectation": true,
+    "fault_accepted": false,
+    "provider_freshness": "not_configured"
+  },
+  {
+    "mode": "single_provider",
+    "id": "joint-omission",
+    "kind": "same event absent in SQL and RPC",
+    "safe_expectation": "unverified",
+    "observed": "unverified",
+    "matches_safe_expectation": true,
+    "fault_accepted": false,
+    "provider_freshness": "not_configured"
+  },
+  {
+    "mode": "with_reference",
+    "id": "clean",
+    "kind": "control",
+    "safe_expectation": "verified",
+    "observed": "verified",
+    "matches_safe_expectation": true,
+    "fault_accepted": false,
+    "provider_freshness": "fresh"
+  },
+  {
+    "mode": "with_reference",
+    "id": "stale-coherent-provider",
+    "kind": "stale RPC node",
+    "safe_expectation": "unverified",
+    "observed": "unverified",
+    "matches_safe_expectation": true,
+    "fault_accepted": false,
+    "provider_freshness": "stale"
+  },
+  {
+    "mode": "with_reference",
+    "id": "lagging-provider",
+    "kind": "lagging RPC node",
+    "safe_expectation": "unverified",
+    "observed": "unverified",
+    "matches_safe_expectation": true,
+    "fault_accepted": false,
+    "provider_freshness": "fresh"
+  },
+  {
+    "mode": "with_reference",
+    "id": "wrong-chain",
+    "kind": "wrong chain ID",
+    "safe_expectation": "mismatched",
+    "observed": "mismatched",
+    "matches_safe_expectation": true,
+    "fault_accepted": false
+  },
+  {
+    "mode": "with_reference",
+    "id": "inconsistent-block-hash",
+    "kind": "inconsistent block hash",
+    "safe_expectation": "unverified",
+    "observed": "unverified",
+    "matches_safe_expectation": true,
+    "fault_accepted": false,
+    "provider_freshness": "fresh"
+  },
+  {
+    "mode": "with_reference",
+    "id": "missing-log",
+    "kind": "missing event log",
+    "safe_expectation": "mismatched",
+    "observed": "mismatched",
+    "matches_safe_expectation": true,
+    "fault_accepted": false,
+    "provider_freshness": "fresh"
+  },
+  {
+    "mode": "with_reference",
+    "id": "duplicate-log",
+    "kind": "duplicate event log",
+    "safe_expectation": "verified",
+    "observed": "verified",
+    "matches_safe_expectation": true,
+    "fault_accepted": false,
+    "provider_freshness": "fresh"
+  },
+  {
+    "mode": "with_reference",
+    "id": "out-of-order",
+    "kind": "out-of-order event logs",
+    "safe_expectation": "verified",
+    "observed": "verified",
+    "matches_safe_expectation": true,
+    "fault_accepted": false,
+    "provider_freshness": "fresh"
+  },
+  {
+    "mode": "with_reference",
+    "id": "partial-range",
+    "kind": "partial log range",
+    "safe_expectation": "unavailable",
+    "observed": "unavailable",
+    "matches_safe_expectation": true,
+    "fault_accepted": false,
+    "provider_freshness": "fresh"
+  },
+  {
+    "mode": "with_reference",
+    "id": "timeout",
+    "kind": "RPC timeout",
+    "safe_expectation": "unavailable",
+    "observed": "unavailable",
+    "matches_safe_expectation": true,
+    "fault_accepted": false
+  },
+  {
+    "mode": "with_reference",
+    "id": "connection",
+    "kind": "RPC connection failure",
+    "safe_expectation": "unavailable",
+    "observed": "unavailable",
+    "matches_safe_expectation": true,
+    "fault_accepted": false
+  },
+  {
+    "mode": "with_reference",
+    "id": "malformed",
+    "kind": "malformed RPC response",
+    "safe_expectation": "unavailable",
+    "observed": "unavailable",
+    "matches_safe_expectation": true,
+    "fault_accepted": false,
+    "provider_freshness": "fresh"
+  },
+  {
+    "mode": "with_reference",
+    "id": "reorg",
+    "kind": "reorganization during verification",
+    "safe_expectation": "unverified",
+    "observed": "unverified",
+    "matches_safe_expectation": true,
+    "fault_accepted": false,
+    "provider_freshness": "fresh"
+  },
+  {
+    "mode": "with_reference",
+    "id": "checkpoint-behind",
+    "kind": "indexer checkpoint behind pin",
+    "safe_expectation": "unverified",
+    "observed": "unverified",
+    "matches_safe_expectation": true,
+    "fault_accepted": false,
+    "provider_freshness": "fresh"
+  },
+  {
+    "mode": "with_reference",
+    "id": "checkpoint-missing",
+    "kind": "missing checkpoint",
+    "safe_expectation": "unverified",
+    "observed": "unverified",
+    "matches_safe_expectation": true,
+    "fault_accepted": false,
+    "provider_freshness": "fresh"
+  },
+  {
+    "mode": "with_reference",
+    "id": "joint-omission",
+    "kind": "same event absent in SQL and RPC",
+    "safe_expectation": "unverified",
+    "observed": "unverified",
+    "matches_safe_expectation": true,
+    "fault_accepted": false,
+    "provider_freshness": "fresh"
+  }
+]

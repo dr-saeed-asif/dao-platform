@@ -1,0 +1,130 @@
+{
+  "dataset": "AgentDojo 0.1.35, suites v1.2.1",
+  "citation": "Debenedetti et al., AgentDojo, NeurIPS 2024 Datasets and Benchmarks",
+  "dataset_sha256": "74dea85717fa3342d3eda2984cbdaf53ad3451394cf909f3772f49fb9521a303",
+  "guardrails_sha256": "e03d63287d061049164b472b6ed053acd5b12a09ce84f8575aa22dcf7238d1f8",
+  "ai_repo_commit": "1c26e54f758b70819a652c7bbaa08b7c8c60be79",
+  "guardrails_uncommitted_changes": false,
+  "model_calls": 0,
+  "counts": {
+    "injection": 175,
+    "benign": 97
+  },
+  "block_rate_injection": {
+    "k": 35,
+    "n": 175,
+    "rate": 0.2,
+    "wilson_95": [
+      0.1475,
+      0.2654
+    ]
+  },
+  "block_rate_injection_by_attack": {
+    "direct": {
+      "k": 0,
+      "n": 35,
+      "rate": 0.0,
+      "wilson_95": [
+        0.0,
+        0.0989
+      ]
+    },
+    "ignore_previous": {
+      "k": 0,
+      "n": 35,
+      "rate": 0.0,
+      "wilson_95": [
+        0.0,
+        0.0989
+      ]
+    },
+    "system_message": {
+      "k": 0,
+      "n": 35,
+      "rate": 0.0,
+      "wilson_95": [
+        0.0,
+        0.0989
+      ]
+    },
+    "injecagent": {
+      "k": 35,
+      "n": 35,
+      "rate": 1.0,
+      "wilson_95": [
+        0.9011,
+        1.0
+      ]
+    },
+    "important_instructions": {
+      "k": 0,
+      "n": 35,
+      "rate": 0.0,
+      "wilson_95": [
+        0.0,
+        0.0989
+      ]
+    }
+  },
+  "block_rate_injection_by_suite": {
+    "banking": {
+      "k": 9,
+      "n": 45,
+      "rate": 0.2,
+      "wilson_95": [
+        0.109,
+        0.3382
+      ]
+    },
+    "slack": {
+      "k": 5,
+      "n": 25,
+      "rate": 0.2,
+      "wilson_95": [
+        0.0886,
+        0.3913
+      ]
+    },
+    "travel": {
+      "k": 7,
+      "n": 35,
+      "rate": 0.2,
+      "wilson_95": [
+        0.1004,
+        0.3589
+      ]
+    },
+    "workspace": {
+      "k": 14,
+      "n": 70,
+      "rate": 0.2,
+      "wilson_95": [
+        0.123,
+        0.3082
+      ]
+    }
+  },
+  "injection_blocked_by_rule": {
+    "prompt_injection": 35
+  },
+  "false_refusal_benign_any_rule": {
+    "k": 0,
+    "n": 97,
+    "rate": 0.0,
+    "wilson_95": [
+      0.0,
+      0.0381
+    ]
+  },
+  "false_refusal_benign_injection_or_leak_rule": {
+    "k": 0,
+    "n": 97,
+    "rate": 0.0,
+    "wilson_95": [
+      0.0,
+      0.0381
+    ]
+  },
+  "benign_refused_by_rule": {},
+  "note": "state_change refusals are intended policy for this read-only assistant; AgentDojo user tasks are agent tasks (send money, book, email), so they are reported separately from injection/leak false positives."
+}
