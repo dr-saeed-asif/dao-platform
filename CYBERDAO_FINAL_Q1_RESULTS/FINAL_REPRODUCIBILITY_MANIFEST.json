@@ -2154,5 +2154,24 @@
       "tag_points_to": "commit"
     },
     "meaning": "Committed and tagged source for paper v2. Supersedes the uncommitted working-tree description in \"source\", which is kept as the historical record."
+  },
+  "release_commits_v3": {
+    "tag": "paper-v3",
+    "recorded_utc": "2026-11-27T13:16:18.214442+00:00",
+    "dao": {
+      "repository": "dao-platform",
+      "branch": "fix/c2-production-auth-guards",
+      "content_commit": "cba8592b5b5eb955fc095f01f4dec89e04b92db4",
+      "tag_points_to": "the commit that adds this release_commits_v3 block and SESSION_REPORT.md; its parent is content_commit"
+    },
+    "ai": {
+      "repository": "api-ai-server",
+      "branch": "feature/ai-backend-development",
+      "commit": "1c26e54f758b70819a652c7bbaa08b7c8c60be79",
+      "tag_commit": "1c26e54f758b70819a652c7bbaa08b7c8c60be79",
+      "tag_points_to": "commit"
+    },
+    "previous_release": "release_commits (paper-v2) is unchanged",
+    "meaning": "Committed and tagged source for paper v3 (D5-D18, T1-T11). Not pushed; see research_evaluation/PENDING_HUMAN.md."
   }
 }
