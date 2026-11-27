@@ -8,6 +8,7 @@ require('reflect-metadata');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const os = require('node:os');
 const { execFileSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '../..');
@@ -40,8 +41,22 @@ const clean = (v) => typeof v === 'string' ? v.replace(/https?:\/\/\S+/g, '[url]
   : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clean(x)])) : v;
 
 async function main() {
+  // Capture the verifier's version before verifying: watch-mode rebuilds or edits during a
+  // long run must not change what the manifest says was loaded.
+  const verifierCommit = git('log', '-1', '--format=%H', '--', 'apps/api/src/ai/blockchain-verification.service.ts');
+  const verifierAtStart = {
+    repository_head: git('rev-parse', 'HEAD'),
+    last_commit_touching_verifier: verifierCommit,
+    source_uncommitted_changes: git('status', '--porcelain', '--', 'apps/api/src/ai').split('\n').filter((l) => l && !l.endsWith('.results.json')),
+    source_sha256: sha(source),
+    source_sha256_at_commit: crypto.createHash('sha256').update(execFileSync('git', ['-C', root, 'show', `${verifierCommit}:apps/api/src/ai/blockchain-verification.service.ts`])).digest('hex'),
+    compiled_sha256: sha(compiled),
+    captured: 'at start, before any verification',
+  };
+  const runnerShaAtStart = sha(__filename);
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
-  const out = path.join(__dirname, `run_${stamp}_depth${depth}`);
+  // LIVE_VERIFIER_OUT_DIR lets the T7 scheduler collect runs in its own folder; default: next to this script.
+  const out = path.join(process.env.LIVE_VERIFIER_OUT_DIR || __dirname, `run_${stamp}_depth${depth}`);
   fs.mkdirSync(out);
   const dsn = new URL(env.POSTGRES_URL);
   dsn.searchParams.set('options', '-c default_transaction_read_only=on');
@@ -94,26 +109,20 @@ async function main() {
       Math.max(...rows.map((r) => Number(r.head_block_number)).filter(Number.isFinite))],
   };
   fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
-  const verifierCommit = git('log', '-1', '--format=%H', '--', 'apps/api/src/ai/blockchain-verification.service.ts');
   const manifest = {
     purpose: 'D5 live run of the unmodified verifier on all proposals with a finality depth',
-    verifier: {
-      repository_head: git('rev-parse', 'HEAD'),
-      last_commit_touching_verifier: verifierCommit,
-      tag_paper_v2: git('rev-parse', 'paper-v2^{commit}'),
-      source_uncommitted_changes: git('status', '--porcelain', '--', 'apps/api/src/ai') .split('\n').filter((l) => l && !l.endsWith('.results.json')),
-      source_sha256: sha(source),
-      source_sha256_at_commit: crypto.createHash('sha256').update(execFileSync('git', ['-C', root, 'show', `${verifierCommit}:apps/api/src/ai/blockchain-verification.service.ts`])).digest('hex'),
-      compiled_sha256: sha(compiled),
-      compiled_from: 'nest build of the committed source before this run (dist/ is git-ignored)',
+    verifier: { ...verifierAtStart, tag_paper_v2: git('rev-parse', 'paper-v2^{commit}'),
+      compiled_from: 'nest build of the source before this run (dist/ is git-ignored)',
     },
     invocation: {
-      runner: 'research_evaluation/live_verifier_v1/run_live_verifier.cjs', runner_sha256: sha(__filename),
+      runner: 'research_evaluation/live_verifier_v1/run_live_verifier.cjs', runner_sha256: runnerShaAtStart,
       call: 'BlockchainVerificationService.verify(proposal_id) with no dao scope, no rpc override and no injected SQL snapshot',
       database: 'Postgres from .env POSTGRES_URL with default_transaction_read_only=on; the verifier opens its own REPEATABLE READ transaction',
       rpc: 'CYBERCHAIN_RPC_URL from .env (URL not recorded)', rpc_url_sha256: crypto.createHash('sha256').update(env.CYBERCHAIN_RPC_URL).digest('hex'),
       chain_id: env.CYBERCHAIN_CHAIN_ID, contract: env.GOVERNANCE_CONTRACT_ADDRESS, finality_depth: Number(depth),
       node: process.version,
+      hardware: { os: `${os.type()} ${os.release()}`, cpu: os.cpus()[0]?.model?.trim() ?? null, logical_cores: os.cpus().length,
+        ram_total_gib: Math.round(os.totalmem() / 2 ** 30 * 100) / 100, note: 'Verifier is network/RPC bound; GPU not used' },
     },
     outputs_sha256: Object.fromEntries(['verifier_results.csv', 'verifier_reports.json', 'summary.json'].map((f) => [f, sha(path.join(out, f))])),
   };

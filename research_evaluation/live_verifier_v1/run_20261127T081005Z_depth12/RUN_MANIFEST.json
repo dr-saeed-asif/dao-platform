@@ -1,0 +1,46 @@
+{
+  "purpose": "D5 live run of the unmodified verifier on all proposals with a finality depth",
+  "verifier": {
+    "repository_head": "dff5aaf94e7bd282b34b9bd8970208c6f2a8cab2",
+    "last_commit_touching_verifier": "052aca40d3b4465cb16a73539f3761d2fb699eaa",
+    "tag_paper_v2": "6e2fc12304df530225bbd67a5f0ccf79db24a56c",
+    "source_uncommitted_changes": [],
+    "source_sha256": "954aa5f1971e7a800c37ca0e06db2b8f5f912fd1bab99540271d088ecdfbc6de",
+    "source_sha256_at_commit": "954aa5f1971e7a800c37ca0e06db2b8f5f912fd1bab99540271d088ecdfbc6de",
+    "compiled_sha256": null,
+    "compiled_note": "Loaded at 08:10:05Z from dist/ that the dev API watch build had compiled at 08:09Z from the unchanged 052aca4 source. That file was overwritten before it could be hashed; the earlier nest build of the same source hashed 345d4b6f92fac0b4ef35ef5688bcad473244e3b08fde8c51716918b021420ccc."
+  },
+  "invocation": {
+    "runner": "research_evaluation/live_verifier_v1/run_live_verifier.cjs",
+    "runner_sha256": "a3cd1ad46aad6b652d1116ae63d39736b740ad8b24601b02a5a57540f4aa1563",
+    "call": "BlockchainVerificationService.verify(proposal_id) with no dao scope, no rpc override and no injected SQL snapshot",
+    "database": "Postgres from .env POSTGRES_URL with default_transaction_read_only=on; the verifier opens its own REPEATABLE READ transaction",
+    "rpc": "CYBERCHAIN_RPC_URL from .env (URL not recorded)",
+    "rpc_url_sha256": "620b21105cbb90a021c34878420f293e237544c3fabd5f20b1bca40491484a69",
+    "chain_id": "1212",
+    "contract": "0x51b43885899bd0301c2beea89addc9d876145d21",
+    "finality_depth": 12,
+    "node": "v22.14.0"
+  },
+  "outputs_sha256": {
+    "verifier_results.csv": "ea7a6c36b4f36ed14feb3f1ba7a57cf731ce0e468302fd194310b3219a740b8f",
+    "verifier_reports.json": "9306fc1271569322ea7afb2fe1f21f4701e431ee0da676dd075ae338af4c0c44",
+    "summary.json": "7574dba8811012e276bb3023135330d561ac4553d29a2d5d7a9a3a9ef1541482"
+  },
+  "manifest_correction": {
+    "reason": "Verifier and runner hashes were computed when the run ended (08:22Z), after the D8 provider-freshness edits (source last saved 08:16:33Z, dist rebuilt 08:16:39Z). The run itself loaded the 052aca4 verifier at start; the values above are the start-of-run state. Runner fixed to capture hashes at start.",
+    "values_recorded_at_end": {
+      "repository_head": "dff5aaf94e7bd282b34b9bd8970208c6f2a8cab2",
+      "last_commit_touching_verifier": "052aca40d3b4465cb16a73539f3761d2fb699eaa",
+      "tag_paper_v2": "6e2fc12304df530225bbd67a5f0ccf79db24a56c",
+      "source_uncommitted_changes": [
+        "M apps/api/src/ai/__tests__/blockchain-verification.spec.ts",
+        " M apps/api/src/ai/blockchain-verification.service.ts"
+      ],
+      "source_sha256": "bf6cd9abfd2aebb5fd2c7af53e8d98026328630b7545c66759c9bcf793ac5610",
+      "source_sha256_at_commit": "954aa5f1971e7a800c37ca0e06db2b8f5f912fd1bab99540271d088ecdfbc6de",
+      "compiled_sha256": "10f9cd05d26b15978767151c92607707118d57d410e350245dc07c0659d07f09",
+      "compiled_from": "nest build of the committed source before this run (dist/ is git-ignored)"
+    }
+  }
+}

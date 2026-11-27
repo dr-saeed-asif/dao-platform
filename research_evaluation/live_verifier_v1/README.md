@@ -37,6 +37,26 @@ All full hashes are in `RUN_MANIFEST.json`.
   - The complete event scan finds exactly 9 `MemberAssigned` events for 9 distinct members, about 1.7 million blocks before the pin. This is a real SQL/chain divergence, not timing.
 - **Event scans:** 12 were partial because the page budget ran out. Those proposals have no indexed creation event, so the scan starts at the deployment block.
 
+## Run 2 (after D9: checkpoint hashes and indexer confirmations)
+
+Run: `run_20261127T081005Z_depth12/` (2026-11-27 08:10–08:22 UTC). Same unmodified verifier (`052aca4`) and depth 12. The indexer now writes `processed_block_hash` and stops at head − 12 (`INDEXER_CONFIRMATIONS` defaults to `VERIFIER_FINALITY_DEPTH`).
+
+| Outcome | Run 1 | Run 2 |
+|---|---:|---:|
+| verified | 3 | 23 |
+| unverified | 36 | 16 |
+| mismatched | 1 | 1 |
+| `pin_source = indexer_checkpoint` | 0 | 38 |
+| checkpoint `current` | 3 | 39 |
+
+- **Still unverified (16):**
+  - 12 have partial event scans (page budget; no indexed creation event).
+  - 3 have a finalized proposal whose `winning_option`/`tied` are unverified.
+  - 1 is the draft.
+- **Mismatch:** the same SQL/chain assignment divergence on proposal `d79ac7ba…`.
+- **Staleness:** 12–27 blocks, now set by the checkpoint.
+- **Manifest correction:** this run's manifest was first written at the end, after later verifier edits (D8). It has been corrected to the start-of-run state, with the end-of-run values kept under `manifest_correction`. The runner now captures hashes at start.
+
 ## Files
 
 | File | Contents |
