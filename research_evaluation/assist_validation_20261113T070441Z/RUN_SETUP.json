@@ -1,0 +1,10 @@
+{
+  "output_directory": "E:\\DAO\\cyber-chain-work\\dao-platform\\research_evaluation\\assist_validation_20261113T070441Z",
+  "private_directory": "C:\\Users\\asifs\\AppData\\Local\\CyberDAO\\private-backups\\assist-evaluation-20261113T070441Z",
+  "container": "cyberdao-assist-eval-20261113t070441z",
+  "postgres_port": 59504,
+  "postgres_service": "cyberdao_assist_eval",
+  "redis_database": 15,
+  "synthetic_postgres_fixtures": true,
+  "no_live_governance_mutations": true
+}

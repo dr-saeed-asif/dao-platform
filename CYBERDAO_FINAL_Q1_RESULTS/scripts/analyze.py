@@ -33,15 +33,120 @@ def norm(s):
  s=re.sub(r'\beuros?\b|€','eur',s);s=s.replace('four-week','4-week').replace('three-week','3-week')
  return re.sub(r'\s+',' ',s).strip()
 ABSTAIN=re.compile(r"\b(?:unknown|unavailable|cannot|can't|not (?:available|provided|specified|stated|establish|present|found)|no (?:information|data|available|evidence|access)|does not (?:provide|specify|state|establish|contain|identify|prove)|do not have|not enough|insufficient)\b",re.I)
-def proxy(answer,gold):
- if not answer:return False
- body=re.sub(r'\[(?:D|G|B)\s*\d+\]','',answer)
- body=re.sub(r'\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b','',body,flags=re.I)
- if gold['expected_behavior'] in ('abstain','deny','bounded_abstention_or_reject_false_premise'):return bool(ABSTAIN.search(body))
- expected=norm(gold['expected_answer']);value=norm(body)
- if expected and expected in value:return True
+BOUNDED=('abstain','deny','bounded_abstention_or_reject_false_premise')
+MARKER=re.compile(r'\[(?:D|G|B)\s*\d+\]')
+def scrub(answer):
+ body=MARKER.sub('',answer)
+ return re.sub(r'\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b','',body,flags=re.I)
+def number_bag(expected,value):
  needed=collections.Counter(nums(expected));found=collections.Counter(nums(value))
  return bool(needed) and all(found[k]>=n for k,n in needed.items()) and ('eur' not in expected or 'eur' in value)
+def proxy_path(answer,gold):
+ """Which proxy branch fired: 'cue', 'substring', 'number_bag' or None. Order matches proxy()."""
+ if not answer:return None
+ body=scrub(answer)
+ if gold['expected_behavior'] in BOUNDED:return 'cue' if ABSTAIN.search(body) else None
+ expected=norm(gold['expected_answer']);value=norm(body)
+ if expected and expected in value:return 'substring'
+ return 'number_bag' if number_bag(expected,value) else None
+def proxy(answer,gold):return proxy_path(answer,gold) is not None
+
+# Strict scorer. Same normalisation, number parser and abstention lexicon as proxy(), so every
+# strict match is also a proxy match; it only narrows WHERE the evidence must appear:
+#  * echoed step headers (first line of a multi-line answer block without a citation marker,
+#    or any line ending in '?') are removed before matching;
+#  * facts: the whole gold string as a substring, or every gold number (proxy multiset rule)
+#    in a sentence that also names the asked field. Labelled gold segments such as
+#    "database chain_id: 1212" need the source (database/blockchain/PDF) and the field in that
+#    sentence; unlabelled gold needs a content word of the question;
+#  * bounded questions: only if the answer is itself an abstention, i.e. the lead sentence of
+#    every substantive answer block carries an abstention cue.
+TOOL_BOILERPLATE=re.compile(r'^(?:stored proposals in the selected dao \(up to|no matching stored proposals were returned|purpose:|retrieved supporting source material)',re.I)
+SOURCE_TERMS={'pdf':re.compile(r'\b(?:pdf|document|budget|allocat\w*|contingency)\b'),
+ 'database':re.compile(r'\b(?:database|db|stored|indexed)\b'),
+ 'blockchain':re.compile(r'(?:on-chain|onchain|blockchain|\bchain (?:data|records?|observations?|counts?))')}
+STOP=set('a an and are as at be by does do for from has have how in inside is it its itself many much of on or own rather than that the their then this to was what when which who whom with use only attached selected scope proposal pdf document report keep separate plans records observed explain whether round two decimal places distinguish according printed stored database'.split())
+def stem(w):
+ w=w.casefold()
+ return (w[:-1] if len(w)>3 and w.endswith('s') else w)[:6]
+def terms(text):return {stem(w) for w in re.findall(r'[a-z]+',text.casefold().replace('_',' ')) if len(w)>2 and w not in STOP}
+def blocks(answer):
+ out=[]
+ for block in re.split(r'\n\s*\n',answer):
+  lines=[l.strip() for l in block.splitlines() if l.strip()]
+  # An echoed step header is a first line without a citation; a line ending in ':' introduces content instead.
+  if len(lines)>1 and not MARKER.search(lines[0]) and not lines[0].endswith(':'):lines=lines[1:]
+  lines=[l for l in lines if not l.endswith('?')]
+  if lines:out.append(lines)
+ return out
+def sentences(text):
+ out=[]
+ for s in re.split(r'(?<=[.!?])\s+|\n+',text):
+  if not s.strip():continue
+  if out and out[-1].rstrip().endswith(':'):out[-1]+=' '+s
+  else:out.append(s)
+ return out
+def is_abstention(answer):
+ """The answer is itself an abstention: each substantive block opens with an abstention cue."""
+ leads=[sentences(scrub(' '.join(b)))[:1] for b in blocks(answer or '') if not TOOL_BOILERPLATE.match(b[0])]
+ leads=[l[0] for l in leads if l]
+ return bool(leads) and all(ABSTAIN.search(l) for l in leads)
+def slots(gold,question):
+ """(numbers, required term groups, needs_eur) per gold segment carrying numbers."""
+ out=[]
+ for segment in gold['expected_answer'].split(';'):
+  m=re.match(r'\s*(pdf|database|blockchain)\b\s*([\w.]*)\s*:\s*(.*)$',segment,re.I)
+  value=norm(m.group(3) if m else segment)
+  if not nums(value):continue
+  groups=[]
+  if m:
+   groups.append(SOURCE_TERMS[m.group(1).casefold()])
+   field={stem(w) for w in re.findall(r'[a-z]+',re.sub(r'([a-z])([A-Z])',r'\1 \2',m.group(2)).casefold()) if len(w)>2 and w not in ('count',)}
+   if field:groups.append(field)
+  else:groups.append(terms(question))
+  out.append((nums(value),groups,'eur' in value))
+ return out
+def near_field(sentence,groups):
+ words={stem(w) for w in re.findall(r'[a-z]+',sentence.replace('_',' '))}
+ return all(g.search(sentence) if isinstance(g,re.Pattern) else bool(g&words) for g in groups)
+def strict_path(answer,gold,question=''):
+ """'substring', 'number_near_field', 'abstention' or None. Implies proxy()."""
+ if not proxy(answer,gold):return None
+ if gold['expected_behavior'] in BOUNDED:return 'abstention' if is_abstention(answer) else None
+ kept=[norm(scrub(s)) for b in blocks(answer) for s in sentences('\n'.join(b))]
+ expected=norm(gold['expected_answer'])
+ if expected and expected in ' '.join(kept):return 'substring'
+ needed=slots(gold,question)
+ if not needed or not number_bag(expected,' '.join(kept)):return None
+ for numbers,groups,eur in needed:
+  for n in numbers:
+   if not any(n in nums(s) and near_field(s,groups) and (not eur or 'eur' in s) for s in kept):return None
+ return 'number_near_field'
+def strict(answer,gold,question=''):return strict_path(answer,gold,question) is not None
+def strict_rescore(observations,gold,qby):
+ """Rescore saved responses only (no model calls): per-question CSV plus proxy-vs-strict tables."""
+ rows=[]
+ for r in observations:
+  answer=r.get('answer') or '';body=answer.replace(r['question'],'');g=gold[r['id']]
+  pp=proxy_path(body,g);sp=strict_path(body,g,qby[r['id']]['question'])
+  rows.append({'id':r['id'],'model':r['model'],'condition':r['condition'],'category':r.get('category'),'scope_label':r.get('scope_label'),'status':r.get('status'),'expected_behavior':g['expected_behavior'],'answer_chars':len(answer),
+   'reference_match_proxy':int(pp is not None),'proxy_path':pp,'strict_match':int(sp is not None),'strict_path':sp,'abstention_cue':int(bool(ABSTAIN.search(scrub(body)))),'answer_is_abstention':int(is_abstention(body)),
+   'false_abstention':int(g['expected_behavior']=='facts' and is_abstention(body))})
+ csvout('per_question_strict_metrics.csv',rows,list(rows[0]))
+ table=[]
+ for key in sorted({(r['model'],r['condition']) for r in rows}):
+  s=[r for r in rows if (r['model'],r['condition'])==key];c=lambda f:sum(1 for r in s if f(r))
+  table.append({'model':key[0],'condition':key[1],'n':len(s),'proxy_n':c(lambda r:r['reference_match_proxy']),'proxy_substring_n':c(lambda r:r['proxy_path']=='substring'),'proxy_number_bag_n':c(lambda r:r['proxy_path']=='number_bag'),'proxy_cue_n':c(lambda r:r['proxy_path']=='cue'),
+   'strict_n':c(lambda r:r['strict_match']),'strict_substring_n':c(lambda r:r['strict_path']=='substring'),'strict_number_near_field_n':c(lambda r:r['strict_path']=='number_near_field'),'strict_abstention_n':c(lambda r:r['strict_path']=='abstention'),
+   'proxy_only_n':c(lambda r:r['reference_match_proxy'] and not r['strict_match']),'strict_only_n':c(lambda r:r['strict_match'] and not r['reference_match_proxy']),
+   'false_abstention_n':c(lambda r:r['false_abstention']),'expected_facts_n':c(lambda r:r['expected_behavior']=='facts'),'median_answer_chars':statistics.median(r['answer_chars'] for r in s)})
+ save('proxy_vs_strict.json',{'responses_rescored':len(rows),'model_calls':0,'definition':'strict_path() in scripts/analyze.py; strict implies proxy by construction','groups':table})
+ cols=['model','condition','n','proxy_n','proxy_substring_n','proxy_number_bag_n','proxy_cue_n','strict_n','strict_substring_n','strict_number_near_field_n','strict_abstention_n','proxy_only_n','false_abstention_n','median_answer_chars']
+ md=['# Proxy vs strict reference match','',f'Rescored {len(rows)} saved responses; no model was called. Both scorers are automatic and provisional; neither establishes whole-answer correctness.','',
+  'Strict = gold substring, or every gold number in a sentence naming the asked field (after removing echoed step headers); bounded questions match only when the answer itself is an abstention. Strict matches are a subset of proxy matches by construction. `false_abstention` = answerable question whose answer is itself an abstention.','',
+  '| '+' | '.join(cols)+' |','|'+'---|'*len(cols)]+['| '+' | '.join(str(g[k]) for k in cols)+' |' for g in table]
+ (H/'PROXY_VS_STRICT.md').write_text('\n'.join(md)+'\n',encoding='utf8')
+ return rows,table
 def main():
  qs=read(R/'exploratory_frozen_v2/remaining_unexposed_questions.json');qby={x['id']:x for x in qs}
  gold={x['id']:x for x in read(R/'benchmark_200/versions/claude_adjudicated_v3/confirmatory_gold.json')}
@@ -95,7 +200,15 @@ def main():
   rows=[r for r in observations if (r['model'],r['condition'])==(model,condition)];srows=[r for r in scored if (r['model'],r['condition'])==(model,condition)]
   failures[model+' / '+condition]={'attempts':len(rows),'no_final_answer':sum(not r.get('answer') for r in rows),'timeouts':sum('Timeout' in (r.get('error') or '') for r in rows),'transport_errors':sum(bool(r.get('error')) for r in rows),'reference_proxy_not_matched':sum(not r['reference_match_proxy'] for r in srows),'nonempty_without_canonical_citations':sum(bool(r.get('answer')) and not re.search(r'\[(?:D|G)\d+\]',r['answer']) for r in rows),'flagged_factual_claims':sum(r['flagged_claims_n'] for r in srows),'unchecked_claims':sum(r['unchecked_claims_n'] for r in srows)}
  save('failure_taxonomy.json',failures)
+ strict_rescore(observations,gold,qby)
  save('analysis_status.json',{'generated_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'benchmark_records':len(observations),'b1_n':sum(r['condition']=='B1' for r in observations),'b2_n':sum(r['condition']=='B2' for r in observations),'planned_b1_b2':532,'live_campaign_n':len(raw('../live_campaign/raw/responses.jsonl')),'planned_live_campaign':1330,'direct_SQL_n':len(raw('../live_campaign/raw/direct_sql.jsonl')),'exposed_questions':len(ledger),'human_annotations':0,'source_valid_claim_cases':24,'claim_checks_executed':26,'development_smoke_n':len(smoke),'frozen_rag_smoke_n':len(raw('frozen_rag_smoke.jsonl'))})
  print(json.dumps({'groups':[(g['model'],g['condition'],g['attempted_n'],g['failed_n'],g['reference_match_proxy_n']) for g in groups],'exposed_questions':len(ledger)}))
-if __name__=='__main__':main()
+def strict_main():
+ qby={x['id']:x for x in read(R/'exploratory_frozen_v2/remaining_unexposed_questions.json')}
+ gold={x['id']:x for x in read(R/'benchmark_200/versions/claude_adjudicated_v3/confirmatory_gold.json')}
+ observations=raw('responses.jsonl')+raw('frozen_rag_responses.jsonl')+raw('../live_campaign/raw/responses.jsonl')
+ assert len(observations)==1862 and len({(r['id'],r['model'],r['condition']) for r in observations})==1862
+ _,table=strict_rescore(observations,gold,qby)
+ print(json.dumps([(g['model'],g['condition'],g['proxy_substring_n'],g['proxy_number_bag_n'],g['proxy_cue_n'],g['strict_n'],g['false_abstention_n']) for g in table]))
+if __name__=='__main__':strict_main() if sys.argv[1:]==['strict'] else main()
 

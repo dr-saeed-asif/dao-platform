@@ -1,0 +1,80 @@
+{
+  "real_postgres": true,
+  "real_redis": true,
+  "llm_used": false,
+  "synthetic_documents_no_pdf_admission": true,
+  "records": [
+    {
+      "case": "required_new_vote",
+      "before_answer": "Recorded vote rows: 3",
+      "expected_after": "Recorded vote rows: 4",
+      "served_after": "Recorded vote rows: 4",
+      "post_change_cache_hit": false,
+      "key_changed": true,
+      "old_entry_still_present": true,
+      "stale_answer_served": false,
+      "scope": "Synthetic SQL fixture + real Redis; deterministic answer renderer"
+    },
+    {
+      "case": "required_changed_document",
+      "before_answer": "Budget: EUR 100",
+      "expected_after": "Budget: EUR 200",
+      "served_after": "Budget: EUR 200",
+      "post_change_cache_hit": false,
+      "key_changed": true,
+      "old_entry_still_present": true,
+      "stale_answer_served": false,
+      "scope": "Synthetic SQL fixture + real Redis; deterministic answer renderer"
+    },
+    {
+      "case": "required_changed_status",
+      "before_answer": "Stored status: ACTIVE",
+      "expected_after": "Stored status: FINALIZED",
+      "served_after": "Stored status: FINALIZED",
+      "post_change_cache_hit": false,
+      "key_changed": true,
+      "old_entry_still_present": true,
+      "stale_answer_served": false,
+      "scope": "Synthetic SQL fixture + real Redis; deterministic answer renderer"
+    },
+    {
+      "case": "boundary_new_dao_proposal",
+      "before_answer": "DAO proposals: 2",
+      "expected_after": "DAO proposals: 3",
+      "served_after": "DAO proposals: 2",
+      "post_change_cache_hit": true,
+      "key_changed": false,
+      "old_entry_still_present": true,
+      "stale_answer_served": true,
+      "scope": "Synthetic SQL fixture + real Redis; deterministic answer renderer"
+    },
+    {
+      "case": "boundary_member_replacement",
+      "before_answer": "Wallet assigned: True",
+      "expected_after": "Wallet assigned: False",
+      "served_after": "Wallet assigned: True",
+      "post_change_cache_hit": true,
+      "key_changed": false,
+      "old_entry_still_present": true,
+      "stale_answer_served": true,
+      "scope": "Synthetic SQL fixture + real Redis; deterministic answer renderer"
+    },
+    {
+      "case": "boundary_expected_hash_change",
+      "before_answer": "Budget: EUR 100",
+      "expected_after": "Document unverified; do not use its contents.",
+      "served_after": "Budget: EUR 100",
+      "post_change_cache_hit": true,
+      "key_changed": false,
+      "old_entry_still_present": true,
+      "stale_answer_served": true,
+      "scope": "Synthetic SQL fixture + real Redis; deterministic answer renderer"
+    },
+    {
+      "case": "boundary_final_response_failure",
+      "expected_cache_store": false,
+      "observed_cache_store": true,
+      "scope": "Synthetic inconsistent result-envelope policy probe, not a production run"
+    }
+  ]
+}

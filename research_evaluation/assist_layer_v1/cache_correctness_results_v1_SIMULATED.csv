@@ -1,0 +1,29 @@
+id,scenario,expected,observed,pass,note
+C01,No change (control),hit,hit,True,fingerprint_changed=False; key_changed=False
+C02,"Same question, different case/spacing/punctuation",hit,hit,True,fingerprint_changed=False; key_changed=False
+C03,New vote,miss,miss,True,fingerprint_changed=True; key_changed=True
+C04,Vote moved to another option (count unchanged),miss,miss,True,fingerprint_changed=True; key_changed=True
+C05,Vote removed,miss,miss,True,fingerprint_changed=True; key_changed=True
+C06,Member assigned,miss,miss,True,fingerprint_changed=True; key_changed=True
+C07,Member unassigned,miss,miss,True,fingerprint_changed=True; key_changed=True
+C08,Proposal status changed,miss,miss,True,fingerprint_changed=True; key_changed=True
+C09,Stored vote total changed,miss,miss,True,fingerprint_changed=True; key_changed=True
+C10,Voting end time changed,miss,miss,True,fingerprint_changed=True; key_changed=True
+C11,Proposal description edited,miss,miss,True,fingerprint_changed=True; key_changed=True
+C12,Proposal title edited,miss,miss,True,fingerprint_changed=True; key_changed=True
+C13,Document bytes changed (hash differs),miss,miss,True,fingerprint_changed=True; key_changed=True
+C14,Document verification status changed,miss,miss,True,fingerprint_changed=True; key_changed=True
+C15,Document lifecycle state changed,miss,miss,True,fingerprint_changed=True; key_changed=True
+C16,New document linked,miss,miss,True,fingerprint_changed=True; key_changed=True
+C17,Document unlinked,miss,miss,True,fingerprint_changed=True; key_changed=True
+C18,Change in a different proposal only,hit,hit,True,fingerprint_changed=False; key_changed=False
+C19,Same question asked for a different proposal,miss,miss,True,fingerprint_changed=True; key_changed=True
+C20,"Different question, same proposal",miss,miss,True,fingerprint_changed=False; key_changed=True
+C21,Model configuration changed,miss,miss,True,fingerprint_changed=False; key_changed=True
+C22,Retrieval depth changed,miss,miss,True,fingerprint_changed=False; key_changed=True
+C23,"Entry older than its lifetime (TTL 2 s, wait 3 s)",miss,miss,True,fingerprint_changed=False; key_changed=False
+C24,Vote added and removed again (state restored),hit,hit,True,fingerprint_changed=False; key_changed=False
+C25,Follow-up question is never stored,not_stored,not_stored,True,
+C26,Failed run is never stored,not_stored,not_stored,True,
+C27,Partial failure is never stored,not_stored,not_stored,True,
+C28,"Cache server unreachable: no error, treated as miss",miss,miss,True,

@@ -1,0 +1,13 @@
+{
+  "existing_guardrail_results_reused": true,
+  "dataset_sha256_verified": true,
+  "guardrail_source_sha256_verified": true,
+  "n120_unique": true,
+  "label_authorship": "Written by an AI assistant (Claude) for this experiment; the same assistant wrote the guardrail rules. Not human-validated, not drawn from a public benchmark.",
+  "existing_assist_unit_tests": {
+    "passed": 23,
+    "runtime_seconds": 0.064,
+    "command": "python -m unittest discover -s tests -p test_assist_cache_memory_guardrails.py"
+  },
+  "hardware_observation": "NVIDIA GeForce RTX 3050 4GB Laptop GPU, 4096 MiB, 610.91"
+}

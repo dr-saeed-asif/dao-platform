@@ -1,0 +1,20 @@
+{
+ "experiment": "cache_correctness_v1",
+ "simulated_not_evidence": true,
+ "run_utc": "2026-11-13T06:50:55Z",
+ "database_backend": "simulated",
+ "cache_backend": "memory (simulated run)",
+ "code_sha256": {
+  "evidence_fingerprint.py": "a1fedabdbb12ae0c571ce05f6d19f48ea329e5f7725fc12c69d5156906b7068e",
+  "answer_cache.py": "867d17bb35ee8815061ac88c534b1de7505d3c7b79096bb5afed4166e497b7f2",
+  "store.py": "270f76246070d43d794d1aeb6e4fe4fc3909556fd42e667e31a970d4f4604758"
+ },
+ "scenarios": 28,
+ "matched_expectation": 28,
+ "stale_answers_served": 0,
+ "valid_entries_lost": 0,
+ "stale_ids": [],
+ "lost_ids": [],
+ "errors": [],
+ "scope_note": "Tests the cache layer with a stub answer on a synthetic schema that has the columns the fingerprint query reads. No language model, no HTTP endpoint, no chain. A chain change that the indexer has not stored cannot be detected by the fingerprint and is not tested."
+}

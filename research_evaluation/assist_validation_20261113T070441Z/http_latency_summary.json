@@ -1,0 +1,193 @@
+{
+  "recorded_requests": 32,
+  "planned_requests": 32,
+  "complete": true,
+  "per_cell": {
+    "off_four": {
+      "n": 8,
+      "median_seconds": 26.618765449999046,
+      "p95_seconds": 32.15030620000107,
+      "http_failures": 0,
+      "cache_hits": 0,
+      "non_completed_responses": 0,
+      "source_drift_requests": 0
+    },
+    "off_one": {
+      "n": 8,
+      "median_seconds": 27.837197799999558,
+      "p95_seconds": 70.52550800000245,
+      "http_failures": 0,
+      "cache_hits": 0,
+      "non_completed_responses": 0,
+      "source_drift_requests": 0
+    },
+    "on_four": {
+      "n": 8,
+      "median_seconds": 0.0722067499991681,
+      "p95_seconds": 32.416715499999555,
+      "http_failures": 0,
+      "cache_hits": 6,
+      "non_completed_responses": 0,
+      "source_drift_requests": 0
+    },
+    "on_one": {
+      "n": 8,
+      "median_seconds": 0.06556259999888425,
+      "p95_seconds": 33.04658700000073,
+      "http_failures": 0,
+      "cache_hits": 6,
+      "non_completed_responses": 0,
+      "source_drift_requests": 0
+    }
+  },
+  "observed_warm": {
+    "n": 12,
+    "median_seconds": 0.06556259999888425,
+    "p95_seconds": 0.08217669999794452,
+    "http_failures": 0,
+    "cache_hits": 12,
+    "non_completed_responses": 0,
+    "source_drift_requests": 0
+  },
+  "observed_cache_on_misses": {
+    "n": 4,
+    "median_seconds": 27.125874699999258,
+    "p95_seconds": 33.04658700000073,
+    "http_failures": 0,
+    "cache_hits": 0,
+    "non_completed_responses": 0,
+    "source_drift_requests": 0
+  },
+  "cleanup": [
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    },
+    {
+      "experiment_conversation_deleted": true,
+      "http": 200
+    }
+  ],
+  "source_unchanged": true,
+  "limits": "n8 per cell; nearest-rank p95 is the observed maximum. Single run/host/model, sequential clients, shared model server, nonrandom source scope and no independent latency significance claim. Cache-on failures and ineligible answers remain; nominal75% repetition is not an assumed75% hit rate."
+}

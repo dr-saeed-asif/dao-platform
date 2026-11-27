@@ -1,0 +1,11 @@
+{
+  "case": "same_document_bytes_new_evidence_link",
+  "real_postgres": true,
+  "real_redis": true,
+  "synthetic_document_no_real_pdf_or_llm": true,
+  "fingerprint_changed": false,
+  "cache_hit": true,
+  "served_evidence_id": "old-evidence",
+  "current_linked_evidence_id": "new-evidence",
+  "stale_source_reference_served": true
+}
