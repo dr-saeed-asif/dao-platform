@@ -35,8 +35,9 @@ export class PostgresSyncStateRepository implements SyncStateRepository {
   async setLastProcessedBlock(
     indexerName: string,
     blockNumber: bigint,
+    blockHash: string | null = null,
   ): Promise<void> {
-    await this.setCheckpoint(indexerName, blockNumber, null);
+    await this.setCheckpoint(indexerName, blockNumber, blockHash);
   }
 
   async setCheckpoint(

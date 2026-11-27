@@ -311,6 +311,13 @@ test("PostgreSQL operational repositories preserve DAO projections", {
 
     await checkpoints.setCheckpoint("governance-full", 16000000n, blockHash);
     assert.equal(await checkpoints.getLastProcessedBlock("governance-full"), 16000000n);
+    await checkpoints.setLastProcessedBlock("governance-full", 16000001n, blockHash.toUpperCase().replace("0X", "0x"));
+    assert.deepEqual(
+      await database.selectFrom("indexer_checkpoints").select(["processed_block_number", "processed_block_hash"])
+        .where("indexer_name", "=", "governance-full").where("chain_id", "=", chainId)
+        .where("contract_address", "=", contractAddress).executeTakeFirstOrThrow(),
+      { processed_block_number: "16000001", processed_block_hash: blockHash.toLowerCase() },
+    );
 
     await operational.clearGovernanceData();
     assert.equal(

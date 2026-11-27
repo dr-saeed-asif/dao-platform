@@ -67,6 +67,8 @@ export interface GovernanceChainGateway {
     toBlock: bigint,
   ): Promise<readonly GovernanceChainEvent[]>;
   latestBlockNumber(): Promise<bigint>;
+  /** Canonical hash (0x + 64 hex) of the block at `blockNumber`. */
+  blockHashAt(blockNumber: bigint): Promise<string>;
   cancelProposal(proposalId: string): Promise<ConfirmedChainTransaction>;
   finalizeProposal(proposalId: string): Promise<ConfirmedFinalization>;
 }

@@ -114,6 +114,9 @@ function createSubject(options?: { readonly authorized?: boolean }) {
       async latestBlockNumber() {
         throw new Error("Not used in this test.");
       },
+      async blockHashAt() {
+        throw new Error("Not used in this test.");
+      },
       async cancelProposal() {
         throw new Error("Not used in this test.");
       },

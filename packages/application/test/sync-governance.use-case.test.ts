@@ -51,6 +51,8 @@ function createSubject(persistenceError?: Error, scenario?: {
   latest: bigint;
   range: bigint;
   read: (start: bigint, end: bigint) => Promise<GovernanceChainEvent[]>;
+  hashAt?: (block: bigint, readCount: number) => string;
+  confirmations?: bigint;
 }) {
   const calls: string[] = [];
   const saved: GovernanceChainEvent[] = [];
@@ -58,6 +60,9 @@ function createSubject(persistenceError?: Error, scenario?: {
   const chainEvent = { ...proposalCreated } as Extract<GovernanceChainEvent, { kind: "PROPOSAL_CREATED" }>;
   let draft: Proposal | null = null;
   let checkpoint: bigint | null = null;
+  let checkpointHash: string | null | undefined;
+  const hashReads: bigint[] = [];
+  const hashOf = (block: bigint) => `0x${block.toString(16).padStart(64, "0")}`;
   let recordedTransactions = 0;
   const finalizations: unknown[][] = [];
 
@@ -106,13 +111,18 @@ function createSubject(persistenceError?: Error, scenario?: {
     },
     {
       async getLastProcessedBlock() { return checkpoint; },
-      async setLastProcessedBlock(_name, block) {
+      async setLastProcessedBlock(_name, block, hash) {
         calls.push("checkpoint");
         checkpoint = block;
+        checkpointHash = hash;
       },
     },
     {
       async latestBlockNumber() { return scenario?.latest ?? 100n; },
+      async blockHashAt(block) {
+        hashReads.push(block);
+        return scenario?.hashAt ? scenario.hashAt(block, hashReads.filter((b) => b === block).length) : hashOf(block);
+      },
       async findGovernanceEvents(start, end) { return scenario ? scenario.read(start, end) : [chainEvent]; },
       async prepareCreateProposal() { throw new Error("Not used."); },
       async publishProposal() { throw new Error("Not used."); },
@@ -128,6 +138,7 @@ function createSubject(persistenceError?: Error, scenario?: {
     { async runInTransaction<T>(work: () => Promise<T>) { return work(); } },
     100n,
     scenario?.range ?? 1000n,
+    scenario?.confirmations ?? 0n,
   );
 
   return {
@@ -136,6 +147,9 @@ function createSubject(persistenceError?: Error, scenario?: {
     saved,
     finalizations,
     checkpoint: () => checkpoint,
+    checkpointHash: () => checkpointHash,
+    hashReads,
+    hashOf,
     proposal: () => proposalsByChainId.get("7"),
     chainEvent,
     useProjectionAsDraft() {
@@ -255,4 +269,57 @@ it("an omitted event in a successful empty page is classified only as scan progr
   assert.equal(result.indexed.proposals, 0);
   assert.equal(result.coverage, "scan_progress");
   assert.equal(fixture.checkpoint(), 100n);
+});
+
+it("stores the canonical hash of the checkpointed block with every checkpoint", async () => {
+  const fixture = createSubject(undefined, { latest: 102n, range: 2n, read: async () => [] });
+  await fixture.subject.execute(true);
+  assert.equal(fixture.checkpoint(), 102n);
+  assert.equal(fixture.checkpointHash(), fixture.hashOf(102n));
+  // Each batch end is read before and after its scan: batches end at 101 and 102.
+  assert.deepEqual(fixture.hashReads, [101n, 101n, 102n, 102n]);
+});
+
+it("does not advance the checkpoint when the batch-end hash changes during the scan", async () => {
+  const fixture = createSubject(undefined, { latest: 101n, range: 1n, read: async () => [],
+    hashAt: (block, readCount) => block === 101n && readCount > 1 ? `0x${"ee".repeat(32)}` : `0x${block.toString(16).padStart(64, "0")}` });
+  await assert.rejects(fixture.subject.execute(true), /reorganized/);
+  assert.equal(fixture.checkpoint(), 100n);
+  assert.equal(fixture.checkpointHash(), fixture.hashOf(100n));
+});
+
+it("indexes only up to head - confirmations and checkpoints that block with its hash", async () => {
+  const reads: [bigint, bigint][] = [];
+  const fixture = createSubject(undefined, { latest: 112n, range: 1000n, confirmations: 12n,
+    read: async (start, end) => { reads.push([start, end]); return []; } });
+  const result = await fixture.subject.execute(true);
+  assert.deepEqual(reads, [[100n, 100n]]);
+  assert.equal(result.toBlock, "100");
+  assert.equal(fixture.checkpoint(), 100n);
+  assert.equal(fixture.checkpointHash(), fixture.hashOf(100n));
+});
+
+it("waits without error while the cursor sits between head - confirmations and the head", async () => {
+  const scenario = { latest: 122n, range: 1000n, confirmations: 12n, read: async () => [] as GovernanceChainEvent[] };
+  const fixture = createSubject(undefined, scenario);
+  await fixture.subject.execute(true);
+  assert.equal(fixture.checkpoint(), 110n);
+  scenario.latest = 115n;                           // head 115 -> target 103, cursor 110 is inside the window
+  const result = await fixture.subject.execute(false);
+  assert.equal(result.batches, 0);
+  assert.equal(fixture.checkpoint(), 110n);
+  scenario.latest = 100n;                           // cursor beyond the chain head itself is still an error
+  await assert.rejects(fixture.subject.execute(false), /ahead of the chain/);
+});
+
+it("full replay backfills winner and tie for a proposal finalized before recordFinalization was used", async () => {
+  // Before commit e0a35f6 finalization only updated the status, leaving winning_option/tied NULL.
+  // Incremental sync never revisits those events; a full replay must fill them from the chain.
+  const fixture = createSubject(undefined, { latest: 100n, range: 1n, read: async () => [proposalCreated, finalized] });
+  await fixture.subject.execute(true);
+  assert.deepEqual(fixture.finalizations.at(-1), ["onchain-7", 0, false, "0", new Date(1785542400000)]);
+  const before = fixture.finalizations.length;
+  await fixture.subject.execute(true);
+  assert.equal(fixture.finalizations.length, before + 1);
+  assert.deepEqual(fixture.finalizations.at(-1), ["onchain-7", 0, false, "0", new Date(1785542400000)]);
 });

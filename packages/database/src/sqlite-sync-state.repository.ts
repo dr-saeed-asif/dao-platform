@@ -14,6 +14,7 @@ export class SqliteSyncStateRepository implements SyncStateRepository {
   async setLastProcessedBlock(
     indexerName: string,
     blockNumber: bigint,
+    _blockHash?: string | null, // the legacy SQLite indexer_state table has no hash column
   ): Promise<void> {
     const updatedAt = new Date().toISOString();
     await this.database.executor

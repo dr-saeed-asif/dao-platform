@@ -230,6 +230,17 @@ export class CyberChainGovernanceGateway implements GovernanceChainGateway {
     return block.number;
   }
 
+  async blockHashAt(blockNumber: bigint): Promise<string> {
+    const block = await Web3RPCClient.getInstance().getBlockByNumber(blockNumber, {
+      rpcURL: this.options.rpcURL,
+    });
+    const hash = block?.hash == null ? "" : toHex(block.hash).toLowerCase();
+    if (block?.number !== blockNumber || !/^0x[0-9a-f]{64}$/.test(hash)) {
+      throw new Error(`Block ${blockNumber} is unavailable or inconsistent.`);
+    }
+    return hash;
+  }
+
   async cancelProposal(proposalId: string): Promise<ConfirmedChainTransaction> {
     const result = await this.contract.callMutableMethod(
       "cancelProposal",

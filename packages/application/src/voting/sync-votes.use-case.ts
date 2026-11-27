@@ -39,6 +39,7 @@ export class SyncVotesUseCase {
       batchStart += this.maxBlockRange
     ) {
       const batchEnd = minBigInt(batchStart + this.maxBlockRange - 1n, latest);
+      const endHash = await this.chain.blockHashAt(batchEnd);
       const events = await this.chain.findConfirmedVotes(batchStart, batchEnd);
       for (const event of events) {
         const proposal = await this.proposals.findByOnChainId(
@@ -62,8 +63,12 @@ export class SyncVotesUseCase {
         });
         indexed += 1;
       }
-      // Persist every successful batch so a later RPC failure resumes here.
-      await this.state.setLastProcessedBlock(INDEXER, batchEnd);
+      // Persist every successful batch so a later RPC failure resumes here. The hash
+      // must be unchanged since the batch was read, or the chain reorganized.
+      const confirmedHash = await this.chain.blockHashAt(batchEnd);
+      if (confirmedHash.toLowerCase() !== endHash.toLowerCase())
+        throw new Error("Chain reorganized while indexing; checkpoint not advanced.");
+      await this.state.setLastProcessedBlock(INDEXER, batchEnd, confirmedHash);
       batches += 1;
     }
     return {

@@ -16,9 +16,10 @@ export class ClearGovernanceDataUseCase {
     // Hold incremental indexers at the current chain head. A subsequent
     // full reindex deliberately ignores these cursors and replays history.
     const latestBlock = await this.chain.latestBlockNumber();
+    const latestHash = await this.chain.blockHashAt(latestBlock);
     await this.readModel.clearGovernanceData();
-    await this.state.setLastProcessedBlock(GOVERNANCE_INDEXER, latestBlock);
-    await this.state.setLastProcessedBlock(LEGACY_VOTE_INDEXER, latestBlock);
+    await this.state.setLastProcessedBlock(GOVERNANCE_INDEXER, latestBlock, latestHash);
+    await this.state.setLastProcessedBlock(LEGACY_VOTE_INDEXER, latestBlock, latestHash);
     return {
       cleared: true,
       blockchainChanged: false,

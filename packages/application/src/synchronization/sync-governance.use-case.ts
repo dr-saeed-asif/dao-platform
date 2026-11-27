@@ -24,6 +24,10 @@ export class SyncGovernanceUseCase {
     private readonly transactionManager: TransactionManager,
     private readonly deploymentBlock: bigint,
     private readonly maxBlockRange: bigint,
+    // Index only blocks at least this far below the head. Matching the verifier's
+    // finality depth keeps the checkpoint at or below its pin, so SQL and chain
+    // describe the same block.
+    private readonly confirmations = 0n,
   ) {}
 
   execute(full = false) {
@@ -33,15 +37,20 @@ export class SyncGovernanceUseCase {
   }
 
   private async synchronize(full: boolean) {
-    const latest = await this.chain.latestBlockNumber();
+    const head = await this.chain.latestBlockNumber();
     const cursor = full ? null : await this.state.getLastProcessedBlock(INDEXER);
     const fromBlock = cursor === null ? this.deploymentBlock : cursor + 1n;
-    if (cursor !== null && cursor > latest) throw new Error("Indexer checkpoint is ahead of the chain target.");
+    if (cursor !== null && cursor > head) throw new Error("Indexer checkpoint is ahead of the chain target.");
     if (this.maxBlockRange < 1n) throw new Error("Indexer range size must be positive.");
+    if (this.confirmations < 0n) throw new Error("Indexer confirmations must not be negative.");
+    // A cursor between the confirmed target and the head (e.g. written before
+    // confirmations were configured) simply waits; the loop below is then empty.
+    const latest = head - this.confirmations;
     const counts: SyncCounts = { proposals: 0, assignments: 0, unassignments: 0, votes: 0, cancellations: 0, finalizations: 0 };
     let batches = 0;
     for (let start = fromBlock; start <= latest; start += this.maxBlockRange) {
       const end = min(start + this.maxBlockRange - 1n, latest);
+      const endHash = await this.chain.blockHashAt(end);
       const page = await this.chain.findGovernanceEvents(start, end);
       if (!Array.isArray(page)) throw new Error("Invalid governance event page.");
       const unique = new Map<string, GovernanceChainEvent>();
@@ -61,10 +70,18 @@ export class SyncGovernanceUseCase {
         await this.governanceEvents.saveGovernanceEvent(event);
       }
       for (const event of events) await this.apply(event, counts);
-      await this.state.setLastProcessedBlock(INDEXER, end);
+      await this.state.setLastProcessedBlock(INDEXER, end, await this.confirmedHash(end, endHash));
       batches += 1;
     }
     return { mode: full ? "FULL" : "INCREMENTAL", fromBlock: fromBlock.toString(), toBlock: latest.toString(), batches, indexed: counts, coverage: "scan_progress" as const };
+  }
+
+  // The checkpoint hash anchors the cursor for the verifier. It must be the hash the
+  // batch was read against: a different hash afterwards means a reorganization.
+  private async confirmedHash(block: bigint, before: string) {
+    const after = await this.chain.blockHashAt(block);
+    if (after.toLowerCase() !== before.toLowerCase()) throw new Error("Chain reorganized while indexing; checkpoint not advanced.");
+    return after;
   }
 
   private async apply(event: GovernanceChainEvent, counts: SyncCounts) {

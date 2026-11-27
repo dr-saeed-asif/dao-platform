@@ -92,11 +92,12 @@ describePostgres('Document and dataset PostgreSQL integration', () => {
     const hash = `0x${suffix.padStart(64, '0')}`;
     const event: GovernanceChainEvent = { kind: 'PROPOSAL_CREATED', evidenceId: `event:${chainId}:${contractAddress}:${hash}:0`, chainId, contractAddress, eventName: 'ProposalCreated', transactionHash: hash, transactionIndex: 0, logIndex: 0, blockNumber: '16000000', blockHash: hash, blockTimestamp: '1790899200', transactionSender: creator, ingestionTimestamp: new Date().toISOString(), gasUsed: '21000', status: 'CONFIRMED', onChainProposalId: suffix, creatorAddress: creator, proposalType: 0, metadataHash: first.metadataHash, metadataURI: first.metadataURI, optionCount: 2, startsAt: Date.parse(manifestInput.startsAt) / 1000, endsAt: Date.parse(manifestInput.endsAt) / 1000, eventArgs: { proposalId: suffix, creator, metadataURI: first.metadataURI, metadataHash: first.metadataHash, startsAt: String(Date.parse(manifestInput.startsAt) / 1000), endsAt: String(Date.parse(manifestInput.endsAt) / 1000), optionCount: '2', proposalType: '0' } };
     eventIds.push(event.evidenceId);
-    const chain = { latestBlockNumber: async () => 16000000n, findGovernanceEvents: async () => [event] } as unknown as GovernanceChainGateway;
+    const chain = { latestBlockNumber: async () => 16000000n, blockHashAt: async () => hash, findGovernanceEvents: async () => [event] } as unknown as GovernanceChainGateway;
     const state = new PostgresSyncStateRepository(operational, chainId, contractAddress, `documents-${suffix}`);
     const sync = new SyncGovernanceUseCase(proposals, new PostgresAssignmentRepository(operational), new PostgresVoteRepository(operational), new PostgresChainTransactionRepository(operational, chainId, contractAddress), state, chain, new PostgresGovernanceEventRepository(postgres.database), operational, 16000000n, 100n);
     await sync.execute();
     expect((await proposals.findById(proposalId))?.onChainId).toBe(suffix);
+    expect((await postgres.database.selectFrom('indexer_checkpoints').select('processed_block_hash').where('indexer_version', '=', `documents-${suffix}`).executeTakeFirstOrThrow()).processed_block_hash).toBe(hash);
     expect((await service.listProposalArtefacts(proposalId)).map(row => row.evidence_id).sort()).toEqual([...evidenceIds].sort());
     await sync.execute(true);
     await service.link(proposalId, evidenceIds);

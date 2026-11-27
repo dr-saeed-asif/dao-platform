@@ -38,6 +38,14 @@ export const envValidationSchema = Joi.object({
   VOTE_INDEXER_ENABLED: Joi.boolean().default(true),
   VOTE_INDEXER_INTERVAL_MS: Joi.number().integer().min(5000).default(30000),
   VOTE_INDEXER_BLOCK_RANGE: Joi.number().integer().min(1).default(1000),
+  // Verifier pins at head - depth; the governance indexer stops at head - INDEXER_CONFIRMATIONS,
+  // which defaults to the same depth so the checkpoint never runs ahead of the verifier's pin.
+  VERIFIER_FINALITY_DEPTH: Joi.number().integer().min(0).default(0),
+  INDEXER_CONFIRMATIONS: Joi.number().integer().min(0).default(Joi.ref('VERIFIER_FINALITY_DEPTH')),
+  // Optional independent CyberChain node: the verifier flags a primary that lags it by more
+  // than VERIFIER_MAX_PROVIDER_LAG_BLOCKS or disagrees on the pinned block hash.
+  CYBERCHAIN_REFERENCE_RPC_URL: Joi.string().uri({ scheme: ['http', 'https'] }).optional(),
+  VERIFIER_MAX_PROVIDER_LAG_BLOCKS: Joi.number().integer().min(0).default(3),
   DAO_ADMIN_ADDRESS: Joi.string().required(),
   SIGN_MODE: Joi.string().valid('ec-dsa', 'ml-dsa').required(),
   ECDSA_PRIVATE_KEY: Joi.string().required(),
