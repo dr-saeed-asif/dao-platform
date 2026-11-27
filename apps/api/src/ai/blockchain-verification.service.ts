@@ -80,6 +80,8 @@ export interface VerificationReport {
   pin_source?: 'operator' | 'indexer_checkpoint' | 'finalized_head';
   /** head_block_number - block_number: how far the verified view trails head. */
   staleness_blocks?: string;
+  /** Primary-vs-reference provider freshness (D8); 'not_configured' without a reference. */
+  provider_freshness?: ProviderFreshness;
   indexer_checkpoint?: IndexerCheckpoint;
   observed_at: string;
   proposal?: Record<string, unknown>;
@@ -91,6 +93,21 @@ export interface VerificationReport {
   errors: string[];
   scope: string;
   duration_ms?: number;
+}
+export interface ProviderFreshness {
+  status:
+    | 'fresh'
+    | 'stale'
+    | 'hash_mismatch'
+    | 'chain_mismatch'
+    | 'unavailable'
+    | 'not_configured';
+  reason: string;
+  primary_head?: string;
+  reference_head?: string;
+  lag_blocks?: string;
+  max_lag_blocks?: number;
+  pinned_hash_matches?: boolean;
 }
 export interface VerifyOptions {
   /** Operator-fixed block height; must not exceed head - finality depth. */
@@ -124,6 +141,102 @@ export class BlockchainVerificationService {
       rpcURL: this.config.getOrThrow<string>('CYBERCHAIN_RPC_URL'),
       timeout: 15_000,
     });
+  }
+
+  // Optional independent node used only to detect a stale or diverging primary.
+  // Same fixed method set and timeout as rpc(); never used as the source of facts.
+  protected referenceRpc(method: string, params: unknown[]): Promise<any> {
+    return Web3RPCClient.getInstance().rpcRequest(method, params, {
+      rpcURL: this.config.getOrThrow<string>('CYBERCHAIN_REFERENCE_RPC_URL'),
+      timeout: 15_000,
+    });
+  }
+
+  // A single provider cannot reveal that its whole view is stale: identical inputs
+  // give identical outcomes. With a reference node configured, the primary must be
+  // on the same chain, within the lag threshold of the reference head, and agree on
+  // the pinned block hash; anything else (including reference failure) is
+  // reported and blocks a verified outcome.
+  private async checkFreshness(
+    chainId: string,
+    primaryHead: bigint,
+    pin: bigint,
+    pinnedHash: string,
+  ): Promise<ProviderFreshness> {
+    if (!this.config.get<string>('CYBERCHAIN_REFERENCE_RPC_URL'))
+      return {
+        status: 'not_configured',
+        reason:
+          'No reference RPC provider configured; freshness is only as good as the single provider.',
+      };
+    const thresholdSetting = String(
+      this.config.get<string>('VERIFIER_MAX_PROVIDER_LAG_BLOCKS') ?? '3',
+    );
+    if (!DECIMAL.test(thresholdSetting))
+      throw new Error(
+        'VERIFIER_MAX_PROVIDER_LAG_BLOCKS must be a non-negative integer.',
+      );
+    const threshold = BigInt(thresholdSetting);
+    const base = {
+      primary_head: primaryHead.toString(),
+      max_lag_blocks: Number(threshold),
+    };
+    try {
+      const referenceChain = BigInt(
+        await this.referenceRpc('eth_chainId', []),
+      ).toString();
+      if (referenceChain !== chainId)
+        return {
+          ...base,
+          status: 'chain_mismatch',
+          reason: `Reference provider reports chain ${referenceChain}, not ${chainId}.`,
+        };
+      const referenceHead = BigInt(
+        await this.referenceRpc('eth_blockNumber', []),
+      );
+      const block = await this.referenceRpc('eth_getBlockByNumber', [
+        toBeHex(pin),
+        false,
+      ]);
+      const lag = referenceHead - primaryHead;
+      const sameHash =
+        !!block?.hash &&
+        block.number != null &&
+        BigInt(block.number) === pin &&
+        String(block.hash).toLowerCase() === pinnedHash.toLowerCase();
+      const result = {
+        ...base,
+        reference_head: referenceHead.toString(),
+        lag_blocks: lag.toString(),
+        pinned_hash_matches: sameHash,
+      };
+      if (lag > threshold)
+        return {
+          ...result,
+          status: 'stale',
+          reason: `Primary provider head is ${lag} blocks behind the reference provider (limit ${threshold}).`,
+        };
+      if (!sameHash)
+        return {
+          ...result,
+          status: 'hash_mismatch',
+          reason:
+            'Reference provider has a different block hash at the pinned height.',
+        };
+      return {
+        ...result,
+        status: 'fresh',
+        reason:
+          'Primary head within the lag limit of the reference provider; pinned block hash agrees.',
+      };
+    } catch {
+      return {
+        ...base,
+        status: 'unavailable',
+        reason:
+          'Reference provider read failed; freshness could not be established.',
+      };
+    }
   }
 
   async verify(
@@ -351,6 +464,23 @@ export class BlockchainVerificationService {
       report.block_number = pin.toString();
       report.block_hash = snapshot.hash;
       report.staleness_blocks = (head - pin).toString();
+      report.provider_freshness = await this.checkFreshness(
+        String(p.chain_id),
+        head,
+        pin,
+        snapshot.hash,
+      );
+      if (report.provider_freshness.status !== 'not_configured')
+        report.comparisons.push({
+          field: 'provider_freshness',
+          database: null,
+          blockchain: report.provider_freshness,
+          status:
+            report.provider_freshness.status === 'fresh'
+              ? 'verified'
+              : 'unverified',
+          reason: report.provider_freshness.reason,
+        });
       if (row && height !== undefined) {
         const delta = pin - height;
         checkpoint.lag_blocks = delta.toString();

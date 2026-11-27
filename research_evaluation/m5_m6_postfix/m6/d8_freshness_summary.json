@@ -1,0 +1,172 @@
+{
+  "cases": 16,
+  "correct_before": 15,
+  "correct_after": 16,
+  "faults_accepted_before": 1,
+  "faults_accepted_after": 0,
+  "changed": [
+    {
+      "id": "stale-coherent-provider",
+      "expected": "unverified",
+      "before": "verified",
+      "after": "unverified",
+      "freshness": "stale",
+      "correct_after": true,
+      "fault_accepted_after": false
+    }
+  ],
+  "reference_provider": "simulated honest node reporting the true chain; stale-coherent-provider true head 110 vs primary 100; lag limit 3",
+  "live_second_provider": "not run: no second independent CyberChain RPC endpoint is available",
+  "inputs_sha256": {
+    "run_d8_freshness.cjs": "18d882754bbe982b0aca6ba213d3fb3dd01deec9ad1e4bfcd527daa4ad731abf",
+    "raw-d8-freshness.jsonl": "065c3ea06f55f30732237299ff8b18eb9e07675f11267616d389d3755e78abb9",
+    "raw.jsonl (before)": "250d2f81a54733be875e34abc2910ea753632a7851604039d1e2977a7bf30691",
+    "compiled_verifier": "10f9cd05d26b15978767151c92607707118d57d410e350245dc07c0659d07f09"
+  },
+  "rows": [
+    {
+      "id": "clean",
+      "expected": "verified",
+      "before": "verified",
+      "after": "verified",
+      "freshness": "fresh",
+      "correct_after": true,
+      "fault_accepted_after": false
+    },
+    {
+      "id": "stale-coherent-provider",
+      "expected": "unverified",
+      "before": "verified",
+      "after": "unverified",
+      "freshness": "stale",
+      "correct_after": true,
+      "fault_accepted_after": false
+    },
+    {
+      "id": "lagging-provider",
+      "expected": "unverified",
+      "before": "unverified",
+      "after": "unverified",
+      "freshness": "fresh",
+      "correct_after": true,
+      "fault_accepted_after": false
+    },
+    {
+      "id": "wrong-chain",
+      "expected": "mismatched",
+      "before": "mismatched",
+      "after": "mismatched",
+      "freshness": null,
+      "correct_after": true,
+      "fault_accepted_after": false
+    },
+    {
+      "id": "inconsistent-block-hash",
+      "expected": "unverified",
+      "before": "unverified",
+      "after": "unverified",
+      "freshness": "fresh",
+      "correct_after": true,
+      "fault_accepted_after": false
+    },
+    {
+      "id": "missing-log",
+      "expected": "mismatched",
+      "before": "mismatched",
+      "after": "mismatched",
+      "freshness": "fresh",
+      "correct_after": true,
+      "fault_accepted_after": false
+    },
+    {
+      "id": "duplicate-log",
+      "expected": "verified",
+      "before": "verified",
+      "after": "verified",
+      "freshness": "fresh",
+      "correct_after": true,
+      "fault_accepted_after": false
+    },
+    {
+      "id": "out-of-order",
+      "expected": "verified",
+      "before": "verified",
+      "after": "verified",
+      "freshness": "fresh",
+      "correct_after": true,
+      "fault_accepted_after": false
+    },
+    {
+      "id": "partial-range",
+      "expected": "unavailable",
+      "before": "unavailable",
+      "after": "unavailable",
+      "freshness": "fresh",
+      "correct_after": true,
+      "fault_accepted_after": false
+    },
+    {
+      "id": "timeout",
+      "expected": "unavailable",
+      "before": "unavailable",
+      "after": "unavailable",
+      "freshness": null,
+      "correct_after": true,
+      "fault_accepted_after": false
+    },
+    {
+      "id": "connection",
+      "expected": "unavailable",
+      "before": "unavailable",
+      "after": "unavailable",
+      "freshness": null,
+      "correct_after": true,
+      "fault_accepted_after": false
+    },
+    {
+      "id": "malformed",
+      "expected": "unavailable",
+      "before": "unavailable",
+      "after": "unavailable",
+      "freshness": "fresh",
+      "correct_after": true,
+      "fault_accepted_after": false
+    },
+    {
+      "id": "reorg",
+      "expected": "unverified",
+      "before": "unverified",
+      "after": "unverified",
+      "freshness": "fresh",
+      "correct_after": true,
+      "fault_accepted_after": false
+    },
+    {
+      "id": "checkpoint-behind",
+      "expected": "unverified",
+      "before": "unverified",
+      "after": "unverified",
+      "freshness": "fresh",
+      "correct_after": true,
+      "fault_accepted_after": false
+    },
+    {
+      "id": "checkpoint-missing",
+      "expected": "unverified",
+      "before": "unverified",
+      "after": "unverified",
+      "freshness": "fresh",
+      "correct_after": true,
+      "fault_accepted_after": false
+    },
+    {
+      "id": "joint-omission",
+      "expected": "unverified",
+      "before": "unverified",
+      "after": "unverified",
+      "freshness": "fresh",
+      "correct_after": true,
+      "fault_accepted_after": false
+    }
+  ]
+}

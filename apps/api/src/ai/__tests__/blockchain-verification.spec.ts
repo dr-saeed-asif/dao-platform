@@ -875,3 +875,110 @@ describe('Finality depth, checkpoint pin and operator pin', () => {
     expect(spy).toHaveBeenCalledWith('p', 'dao', { pinBlock: '100' });
   });
 });
+
+describe('Provider freshness against a reference RPC (D8)', () => {
+  const withReference = (extra: Record<string, string> = {}) =>
+    new ConfigService({
+      CYBERCHAIN_CHAIN_ID: '1212',
+      GOVERNANCE_CONTRACT_ADDRESS: contract,
+      GOVERNANCE_DEPLOYMENT_BLOCK: '1',
+      CYBERCHAIN_REFERENCE_RPC_URL: 'http://reference.invalid',
+      ...extra,
+    });
+  function referenced(
+    reference: (method: string, params: any[]) => Promise<any>,
+    extra?: Record<string, string>,
+  ) {
+    const f = fixture({}, true, undefined, withReference(extra));
+    const spy = jest
+      .spyOn(f.service as any, 'referenceRpc')
+      .mockImplementation(async (...a: any[]) => reference(a[0], a[1]));
+    return { ...f, reference: spy };
+  }
+  const honest = async (method: string) => {
+    if (method === 'eth_chainId') return '0x4bc';
+    if (method === 'eth_blockNumber') return '0x64';
+    if (method === 'eth_getBlockByNumber')
+      return { hash: blockHash, number: '0x64', timestamp: '0xbb8' };
+    throw new Error('Unexpected reference method ' + method);
+  };
+
+  it('changes nothing when no reference provider is configured', async () => {
+    const { service } = fixture();
+    const result = await service.verify('p');
+    expect(result.status).toBe('verified');
+    expect(result.provider_freshness?.status).toBe('not_configured');
+    expect(
+      result.comparisons.some((c) => c.field === 'provider_freshness'),
+    ).toBe(false);
+  });
+
+  it('verifies when the reference agrees on head and pinned hash', async () => {
+    const { service, reference } = referenced(honest);
+    const result = await service.verify('p');
+    expect(result.status).toBe('verified');
+    expect(result.provider_freshness).toMatchObject({
+      status: 'fresh',
+      lag_blocks: '0',
+      pinned_hash_matches: true,
+    });
+    expect(reference.mock.calls.map((c) => c[0])).toEqual([
+      'eth_chainId',
+      'eth_blockNumber',
+      'eth_getBlockByNumber',
+    ]);
+  });
+
+  it('returns unverified for a coherently stale primary (reference head 10 blocks ahead)', async () => {
+    const { service } = referenced(async (method, params) =>
+      method === 'eth_blockNumber' ? '0x6e' : honest(method),
+    );
+    const result = await service.verify('p');
+    expect(result.status).toBe('unverified');
+    expect(result.provider_freshness).toMatchObject({
+      status: 'stale',
+      primary_head: '100',
+      reference_head: '110',
+      lag_blocks: '10',
+      max_lag_blocks: 3,
+    });
+    expect(
+      result.comparisons.find((c) => c.field === 'provider_freshness'),
+    ).toMatchObject({ status: 'unverified' });
+  });
+
+  it('tolerates lag within the configured threshold', async () => {
+    const { service } = referenced(
+      async (method) => (method === 'eth_blockNumber' ? '0x6e' : honest(method)),
+      { VERIFIER_MAX_PROVIDER_LAG_BLOCKS: '10' },
+    );
+    expect((await service.verify('p')).provider_freshness?.status).toBe(
+      'fresh',
+    );
+  });
+
+  it.each([
+    [
+      'hash_mismatch',
+      async (method: string) =>
+        method === 'eth_getBlockByNumber'
+          ? { hash: '0x' + '99'.repeat(32), number: '0x64' }
+          : honest(method),
+    ],
+    [
+      'chain_mismatch',
+      async (method: string) => (method === 'eth_chainId' ? '0x1' : honest(method)),
+    ],
+    [
+      'unavailable',
+      async () => {
+        throw new Error('reference down');
+      },
+    ],
+  ])('blocks a verified outcome on %s', async (status, reference) => {
+    const { service } = referenced(reference);
+    const result = await service.verify('p');
+    expect(result.provider_freshness?.status).toBe(status);
+    expect(result.status).toBe('unverified');
+  });
+});
