@@ -41,6 +41,11 @@ def tool_reply(name, value, registry):
         return {'error': value.get('error') or {'code': 'tool_failed'}, 'tool': name}, 'failed'
     return {'evidence': evidence_rows(name, value, registry)}, 'completed'
 
+# Per-call chat HTTP timeout. 100 s reproduces the historical runs; the D6 equal-budget
+# adapters set it to the workflow client's timeout so only the shared case deadline binds.
+CHAT_TIMEOUT = 100
+
+
 async def run(case, context, with_tools):
     tools = build_tools(context) if with_tools else {}
     messages = [{'role': 'system', 'content': PROMPT + (
@@ -49,7 +54,7 @@ async def run(case, context, with_tools):
         {'role': 'user', 'content': json.dumps({'question': case['question'],
             'scope': {'dao_id': case['dao'], 'proposal_id': case['proposal']}})}]
     events, registry = [], CitationRegistry()
-    async with httpx.AsyncClient(timeout=100, trust_env=False) as client:
+    async with httpx.AsyncClient(timeout=CHAT_TIMEOUT, trust_env=False) as client:
         for step in range(6):
             payload = {'model': settings.ollama_chat_model, 'stream': False, 'think': False, 'messages': messages}
             if tools:

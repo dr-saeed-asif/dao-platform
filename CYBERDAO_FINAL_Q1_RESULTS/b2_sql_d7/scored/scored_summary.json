@@ -1,0 +1,35 @@
+{
+  "records": 266,
+  "model_calls": 0,
+  "denominators": "all attempted records; failed or empty answers count as no match",
+  "groups": [
+    {
+      "model": "qwen3:0.6b",
+      "condition": "B2_SQL",
+      "n": 133,
+      "failed_n": 0,
+      "timeouts_n": 0,
+      "proxy_n": 52,
+      "strict_n": 42,
+      "proxy_rate": 0.391,
+      "strict_rate": 0.3158,
+      "false_abstention_n": 5,
+      "median_wall_s": 3.3,
+      "max_wall_s": 18.2
+    },
+    {
+      "model": "qwen3:4b-instruct",
+      "condition": "B2_SQL",
+      "n": 133,
+      "failed_n": 9,
+      "timeouts_n": 9,
+      "proxy_n": 104,
+      "strict_n": 79,
+      "proxy_rate": 0.782,
+      "strict_rate": 0.594,
+      "false_abstention_n": 1,
+      "median_wall_s": 88.4,
+      "max_wall_s": 200.0
+    }
+  ]
+}

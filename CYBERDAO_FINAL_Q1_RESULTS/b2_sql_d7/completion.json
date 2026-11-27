@@ -1,0 +1,9 @@
+{
+  "records": 266,
+  "planned_records": 266,
+  "models": [
+    "qwen3:0.6b",
+    "qwen3:4b-instruct"
+  ],
+  "finished_utc": "2026-11-27T10:53:10.454026+00:00"
+}

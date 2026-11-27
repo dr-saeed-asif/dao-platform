@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 import httpx
 import adapters
+import hardware
 from run import HERE,ROOT,MODELS,OPTIONS,DEADLINE,CONCURRENCY,safe,save,sha
 from app.model.config.settings import settings
 async def main():
@@ -20,11 +21,12 @@ async def main():
  async with httpx.AsyncClient(timeout=180,trust_env=False) as client:
   tags=(await client.get(settings.ollama_base_url+'/api/tags')).raise_for_status().json();inventory={m['name']:m['digest'] for m in tags['models']}
   configuration={'condition':'B2','source_mode':'Frozen actual verified page chunks from live SQL/RAG preflight; real embedding and cosine retrieval, not production PostgreSQL retrieval','models':{m:inventory[m] for m in MODELS},'embedding_model':settings.ollama_embed_model,'embedding_digest':inventory[settings.ollama_embed_model],
-  'source_file_sha256':sha(sourcefile),'options':OPTIONS,'deadline_seconds':DEADLINE,'generation_http_timeout_seconds':100,'concurrency':CONCURRENCY,'questions_sha256':sha(ROOT/('harness_validation_v1/development_questions.json' if smoke else 'exploratory_frozen_v2/remaining_unexposed_questions.json')),'n':len(cases),'human_reviewed':False,'gold_loaded':False,'top_k':4,'corpus_chunk_counts':{k:len(v) for k,v in corpus.items()},'query_embeddings':'Computed once, checkpointed and reused across models; embedding latency reported separately; generation wall includes neither embedding nor corpus setup','runner_sha256':sha(__file__),'prompt':adapters.single.PROMPT+'Answer from the retrieved document excerpts only. You have no database or chain tool access. If the excerpts do not establish the answer, abstain.'}
+  'source_file_sha256':sha(sourcefile),'options':OPTIONS,'deadline_seconds':DEADLINE,'generation_http_timeout':{'connect':adapters.CHAT_HTTP_TIMEOUT.connect,'read':adapters.CHAT_HTTP_TIMEOUT.read,'write':adapters.CHAT_HTTP_TIMEOUT.write,'pool':adapters.CHAT_HTTP_TIMEOUT.pool,'source':'workflow Ollama client (D6 equal budgets)'},'concurrency':CONCURRENCY,'questions_sha256':sha(ROOT/('harness_validation_v1/development_questions.json' if smoke else 'exploratory_frozen_v2/remaining_unexposed_questions.json')),'n':len(cases),'human_reviewed':False,'gold_loaded':False,'top_k':4,'corpus_chunk_counts':{k:len(v) for k,v in corpus.items()},'query_embeddings':'Computed once, checkpointed and reused across models; embedding latency reported separately; generation wall includes neither embedding nor corpus setup','runner_sha256':sha(__file__),'prompt':adapters.single.PROMPT+'Answer from the retrieved document excerpts only. You have no database or chain tool access. If the excerpts do not establish the answer, abstain.'}
   config_name='b2_smoke_configuration.json' if smoke else 'b2_configuration.json'
   path=HERE/config_name
   if path.exists():assert json.loads(path.read_text())==configuration
   else:save(config_name,configuration)
+  save('b2_smoke_hardware_start.json' if smoke else 'b2_hardware_start.json',hardware.hardware_block(settings.ollama_base_url))
   cache_name='raw/retrieval_smoke_cache.json' if smoke else 'raw/retrieval_cache.json'
   cachefile=HERE/cache_name;cache=json.loads(cachefile.read_text()) if cachefile.exists() else {'chunks':{},'queries':{},'setup_calls':[]}
   async def embed(text):
@@ -71,7 +73,7 @@ async def main():
        key=hashlib.sha256(chunk['content'].encode()).hexdigest();ranked.append((cosine(q['vector'],cache['chunks'][key]['vector']),chunk))
       for index,(score,chunk) in enumerate(sorted(ranked,key=lambda x:-x[0])[:4],1):sources.append({**chunk,'source_id':'D'+str(index),'score':score})
       messages=[{'role':'system','content':configuration['prompt']},{'role':'user','content':json.dumps({'question':c['question'],'scope':{'dao_id':c['dao'],'proposal_id':c['proposal']},'retrieved_evidence':{'evidence':sources}},default=str)}]
-      async with httpx.AsyncClient(timeout=100,trust_env=False) as client:
+      async with httpx.AsyncClient(timeout=adapters.CHAT_HTTP_TIMEOUT,trust_env=False) as client:
        response=await client.post(settings.ollama_base_url+'/api/chat',json={'model':model,'messages':messages,'stream':False,'think':False});response.raise_for_status();answer=response.json()['message'].get('content','').strip()
       result={'answer':answer or None,'status':'completed' if answer else 'failed','output_origin':'real_model'};error=None
     except Exception as exc:result={'answer':None,'status':'failed','output_origin':'no_final_answer'};error=type(exc).__name__+': '+str(exc)[:120]
@@ -81,6 +83,7 @@ async def main():
     if smoke or count%10==0:print(json.dumps({'completed':count,'model':model,'id':c['id'],'status':row['status']}),flush=True)
   for model in MODELS:
    order=list(cases);random.Random(911).shuffle(order);await asyncio.gather(*(attempt(c,model) for c in order))
+ save('b2_smoke_hardware_end.json' if smoke else 'b2_hardware_end.json',hardware.hardware_block(settings.ollama_base_url))
  save('b2_smoke_completion.json' if smoke else 'b2_completion.json',{'records':count,'planned_records':len(cases)*2,'models':MODELS,'human_reviewed':False})
 if __name__=='__main__':
  logging.basicConfig(level=logging.ERROR);asyncio.run(main(),loop_factory=lambda:asyncio.SelectorEventLoop(selectors.SelectSelector()))

@@ -7,9 +7,14 @@ from app.business.agents import workflow as wf, synthesis as syn
 from app.business.agents.question_planner import plan_question_batch
 from app.business.agents.tools import build_tools
 from app.business.agents.synthesis import CitationRegistry
+from app.business.rag.ollama_client import Ollama
 ROOT=Path(__file__).resolve().parents[2]/'research_evaluation'
 spec=importlib.util.spec_from_file_location('candidate_v3',ROOT/'harness_validation_v1/single_agent_candidate_v3.py')
 single=importlib.util.module_from_spec(spec);spec.loader.exec_module(single)
+# D6 equal time budgets: every condition's chat calls use the workflow client's own timeout
+# (connect 5 s, read 300 s), so the shared per-case DEADLINE is the only binding limit.
+CHAT_HTTP_TIMEOUT=Ollama().timeout
+single.CHAT_TIMEOUT=CHAT_HTTP_TIMEOUT
 OBS=contextvars.ContextVar('research_observations',default=None)
 EXTRACTORS=['_chain_vote_answer','_stored_member_answer','_stored_voting_answer','_research_count_answer','_proposal_fact_answer']
 @contextlib.contextmanager
@@ -42,7 +47,7 @@ async def plain_rag(case,context):
  messages=[{'role':'system','content':single.PROMPT+'Answer from the retrieved document excerpts only. You have no database or chain tool access. If the excerpts do not establish the answer, abstain.'},
  {'role':'user','content':json.dumps({'question':case['question'],'scope':{'dao_id':case['dao'],'proposal_id':case['proposal']},'retrieved_evidence':reply},default=str)}]
  from app.model.config.settings import settings
- async with httpx.AsyncClient(timeout=180,trust_env=False) as client:
+ async with httpx.AsyncClient(timeout=CHAT_HTTP_TIMEOUT,trust_env=False) as client:
   response=await client.post(settings.ollama_base_url+'/api/chat',json={'model':settings.ollama_chat_model,'stream':False,'think':False,'messages':messages})
   response.raise_for_status();answer=response.json()['message'].get('content','').strip()
  return {'answer':answer or None,'status':'completed' if answer else 'failed','sources':[x.model_dump(mode='json') for x in registry.sources.values()],

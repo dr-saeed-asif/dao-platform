@@ -1,17 +1,30 @@
 """Descriptive analysis only; generation never imports this file or the gold."""
-import collections,csv,datetime,functools,hashlib,json,math,random,re,statistics,sys
+import collections,csv,datetime,functools,gzip,hashlib,json,math,os,random,re,statistics,sys
 from decimal import Decimal
 from pathlib import Path
-H=Path(__file__).resolve().parents[1];D=H.parent;R=D/'research_evaluation';AI=Path('E:/DAO/cyber-chain-work/api-ai-server1/api-ai-server')
-sys.path.insert(0,str(AI))
-from app.business.agents.claims import verify_claims
-from app.business.agents.quality import verify_citations
+H=Path(__file__).resolve().parents[1];D=H.parent;R=D/'research_evaluation'
+# AI service checkout providing the claim and citation checkers, needed only by main() (the full
+# analysis). The strict/proxy rescoring (`analyze.py strict`) does not touch the AI repository.
+# Set CYBERDAO_AI_REPO, or keep dao-platform and api-ai-server1/api-ai-server side by side.
+AI=Path(os.environ.get('CYBERDAO_AI_REPO') or D.parent/'api-ai-server1'/'api-ai-server').resolve()
+def ai_checkers():
+ if not (AI/'app'/'business'/'agents'/'claims.py').exists():sys.exit(f'AI repository not found at {AI}; set CYBERDAO_AI_REPO')
+ sys.path.insert(0,str(AI))
+ # Importing the checkers loads the AI settings model, which requires these values. The analysis
+ # never contacts a database or service, so import-only placeholders suffice on a fresh clone.
+ os.environ.setdefault('RAG_DEV_TOKEN','research-local-import-only-000000')
+ os.environ.setdefault('POSTGRES_URL','postgresql://import-only.invalid/none')
+ from app.business.agents.claims import verify_claims
+ from app.business.agents.quality import verify_citations
+ return verify_claims,verify_citations
 
 def read(p):return json.loads(p.read_text(encoding='utf-8-sig'))
 def save(n,x):(H/n).write_text(json.dumps(x,indent=2,ensure_ascii=False,default=str)+'\n',encoding='utf8')
 @functools.lru_cache(maxsize=None)
 def raw(n):
  p=H/'raw'/n
+ if not p.exists() and p.with_name(p.name+'.gz').exists():  # large raw files are committed gzip-only
+  return [json.loads(s) for s in gzip.decompress(p.with_name(p.name+'.gz').read_bytes()).decode('utf8').splitlines()]
  return [json.loads(s) for s in p.read_text(encoding='utf8').splitlines()] if p.exists() else []
 def csvout(n,rows,fields):
  with (H/n).open('w',encoding='utf8',newline='') as f:
@@ -148,6 +161,7 @@ def strict_rescore(observations,gold,qby):
  (H/'PROXY_VS_STRICT.md').write_text('\n'.join(md)+'\n',encoding='utf8')
  return rows,table
 def main():
+ verify_claims,verify_citations=ai_checkers()
  qs=read(R/'exploratory_frozen_v2/remaining_unexposed_questions.json');qby={x['id']:x for x in qs}
  gold={x['id']:x for x in read(R/'benchmark_200/versions/claude_adjudicated_v3/confirmatory_gold.json')}
  observations=raw('responses.jsonl')+raw('frozen_rag_responses.jsonl')+raw('../live_campaign/raw/responses.jsonl');assert len({(r['id'],r['model'],r['condition']) for r in observations})==len(observations)

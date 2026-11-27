@@ -1,0 +1,44 @@
+{
+  "captured_utc": "2026-11-27T09:18:12.665421+00:00",
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.2",
+  "cpu": {
+    "model": "Intel(R) Core(TM) Ultra 7 155U",
+    "logical_cores": 14,
+    "architecture": "AMD64"
+  },
+  "ram": {
+    "total_gib": 31.51,
+    "available_gib_at_capture": 0.28
+  },
+  "gpu": {
+    "nvidia": [
+      {
+        "name": "NVIDIA GeForce RTX 3050 4GB Laptop GPU",
+        "memory_total_mib": 4096,
+        "memory_used_mib_at_capture": 2689,
+        "driver": "610.91"
+      }
+    ]
+  },
+  "ollama": {
+    "version": "0.40.5",
+    "loaded_models": [
+      {
+        "name": "qwen3:0.6b",
+        "size_bytes": 1431641784,
+        "size_vram_bytes": 1431641784,
+        "gpu_fraction": 1.0,
+        "quantization": "Q4_K_M"
+      },
+      {
+        "name": "qwen3:4b-instruct",
+        "size_bytes": 3249243421,
+        "size_vram_bytes": 2396876963,
+        "gpu_fraction": 0.738,
+        "quantization": "Q4_K_M"
+      }
+    ]
+  },
+  "note": "Captured by hand during the D7 run, which started before hardware capture was added to b2_sql_rag.py"
+}

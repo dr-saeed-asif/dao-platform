@@ -12,6 +12,7 @@ from app.business.agents.blockchain import BlockchainVerificationAgent
 from app.business.agents.tools import build_tools
 from langchain_core.utils.function_calling import convert_to_openai_tool
 import adapters
+import hardware
 HERE=Path(__file__).resolve().parents[1];DAO=HERE.parent;ROOT=DAO/'research_evaluation';AI=Path.cwd()
 OPTIONS={'seed':42,'temperature':0.6,'num_ctx':8192,'num_predict':1536,'top_p':0.8,'top_k':20,'repeat_penalty':1.1}
 MODELS=['qwen3:0.6b','qwen3:4b-instruct'];CONDITIONS=['B1','B2','B3','B4','A1','A2','A12'];DEADLINE=200;CONCURRENCY=2
@@ -77,7 +78,7 @@ async def main():
     cfg={'classification':'Exploratory real-model comparison; AI-assisted reference labels; no human adjudication','confirmatory':False,
     'cohort_n':133,'cohort_sha256':sha(ROOT/'exploratory_frozen_v2/remaining_unexposed_questions.json'),'models':MODELS,'model_digests':{m:inventory[m] for m in MODELS},
     'embedding_model':settings.ollama_embed_model,'embedding_digest':inventory[settings.ollama_embed_model],
-    'options_all_chat_stages':OPTIONS,'maximum_chat_calls_per_case':6,'deadline_seconds':DEADLINE,'concurrency':CONCURRENCY,'order_seed':911,
+    'options_all_chat_stages':OPTIONS,'maximum_chat_calls_per_case':6,'deadline_seconds':DEADLINE,'chat_http_timeout_all_conditions':{'connect':adapters.CHAT_HTTP_TIMEOUT.connect,'read':adapters.CHAT_HTTP_TIMEOUT.read,'write':adapters.CHAT_HTTP_TIMEOUT.write,'pool':adapters.CHAT_HTTP_TIMEOUT.pool},'concurrency':CONCURRENCY,'order_seed':911,
     'conditions':CONDITIONS,'definitions':{'B1':'LLM only, no evidence/tools','B2':'Plain document RAG, same indexed PDFs and embedder; no SQL or chain context','B3':'Single agent, same 22 permitted tools and canonical source normalization','B4':'Current full CyberDAO, all gates and deterministic extraction','A1':'B4 with five direct-answer helpers and budget_answer returning None','A2':'B4 with workflow and synthesis blocking_flags disabled; structural citation/currency gates retained','A12':'A1+A2','A_SQL':'Model-free parameterized governance SQL; limited applicability, no gold lookup','A_RAG':'Alias of B2; no repeated run'},
     'reference_answers_loaded_by_runner':False,'source_files':source_files,'table_fingerprints':fp,
     'chain_sha256':sha(chainfile),'chain_policy':'Archived actual corrected-verifier observations from 2026-11-10 replayed unchanged to tool/full conditions; not a fresh RPC experiment',
@@ -98,6 +99,7 @@ async def main():
     save('evidence/source_records.json',safe(source))
     checks={'same_22_tool_schemas':len(schemas)==22,'frozen_sql_read_only':True,'source_tool_statuses':{label:{n:r.get('success',bool(r.get('proposal_count') is not None)) for n,r in rows.items()} for label,rows in source.items()},'model_inventory':inventory,'chain_scopes':len(chain),'chat_calls':0}
     save('preflight.json',checks)
+    save('smoke_hardware_start.json' if '--smoke' in sys.argv else 'hardware_start.json',hardware.hardware_block(settings.ollama_base_url))
     if '--prepare' in sys.argv:return
     assert (HERE/'static_checks.json').exists() and json.loads((HERE/'static_checks.json').read_text())['passed'],'Static adapter checks required'
     original_send=httpx.AsyncClient.send
@@ -138,6 +140,7 @@ async def main():
       for name in CONDITIONS:
        order=list(run_cases);random.Random(911).shuffle(order)
        with adapters.condition(name):await asyncio.gather(*(attempt(c,model,name,out) for c in order))
+    save('smoke_hardware_end.json' if smoke else 'hardware_end.json',hardware.hardware_block(settings.ollama_base_url))
     save('smoke_completion.json' if smoke else 'completion.json',{'completed_records':count,'planned_records':len(run_cases)*len(MODELS)*len(CONDITIONS),'cohort_n':len(run_cases),'human_validated':False,'source_files_unchanged':all(sha(AI/p)==h for p,h in source_files.items()),'finished_utc':datetime.datetime.now(datetime.timezone.utc).isoformat()})
  finally:await pool.close()
 if __name__=='__main__':
