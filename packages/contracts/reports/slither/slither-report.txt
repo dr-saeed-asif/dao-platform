@@ -1,0 +1,60 @@
+
+Detector: uninitialized-local
+CyberDAOGovernance.finalizeProposal(uint256).highestVoteCount (contracts/CyberDAOGovernance.sol#220) is a local variable never initialized
+CyberDAOGovernance.finalizeProposal(uint256).winningOption (contracts/CyberDAOGovernance.sol#221) is a local variable never initialized
+CyberDAOGovernance.finalizeProposal(uint256).tied (contracts/CyberDAOGovernance.sol#222) is a local variable never initialized
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#uninitialized-local-variables
+
+Detector: missing-zero-check
+Ownable2Step.transferOwnership(address).newOwner (../../node_modules/@openzeppelin/contracts/access/Ownable2Step.sol#43) lacks a zero-check on :
+		- _pendingOwner = newOwner (../../node_modules/@openzeppelin/contracts/access/Ownable2Step.sol#44)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-zero-address-validation
+
+Detector: timestamp
+CyberDAOGovernance.createProposal(string,bytes32,uint8,uint16,uint64,uint64) (contracts/CyberDAOGovernance.sol#102-138) uses timestamp for comparisons
+	Dangerous comparisons:
+	- startsAt < block.timestamp || endsAt <= startsAt (contracts/CyberDAOGovernance.sol#112)
+CyberDAOGovernance.vote(uint256,uint16) (contracts/CyberDAOGovernance.sol#178-201) uses timestamp for comparisons
+	Dangerous comparisons:
+	- proposal.cancelled || block.timestamp < proposal.startsAt || block.timestamp >= proposal.endsAt (contracts/CyberDAOGovernance.sol#181-183)
+CyberDAOGovernance.finalizeProposal(uint256) (contracts/CyberDAOGovernance.sol#212-243) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp < proposal.endsAt (contracts/CyberDAOGovernance.sol#216)
+CyberDAOGovernance.proposalState(uint256) (contracts/CyberDAOGovernance.sol#252-260) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp < proposal.startsAt (contracts/CyberDAOGovernance.sol#257)
+	- block.timestamp < proposal.endsAt (contracts/CyberDAOGovernance.sol#258)
+CyberDAOGovernance._requireAssignmentsOpen(uint256,CyberDAOGovernance.Proposal) (contracts/CyberDAOGovernance.sol#307-314) uses timestamp for comparisons
+	Dangerous comparisons:
+	- proposal.cancelled || block.timestamp >= proposal.startsAt (contracts/CyberDAOGovernance.sol#311)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+
+Detector: pragma
+2 different versions of Solidity are used:
+	- Version constraint ^0.8.20 is used by:
+		-^0.8.20 (../../node_modules/@openzeppelin/contracts/access/Ownable.sol#4)
+		-^0.8.20 (../../node_modules/@openzeppelin/contracts/access/Ownable2Step.sol#4)
+		-^0.8.20 (../../node_modules/@openzeppelin/contracts/utils/Context.sol#4)
+	- Version constraint ^0.8.24 is used by:
+		-^0.8.24 (contracts/CyberDAOGovernance.sol#2)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#different-pragma-directives-are-used
+
+Detector: dead-code
+Context._contextSuffixLength() (../../node_modules/@openzeppelin/contracts/utils/Context.sol#25-27) is never used and should be removed
+Context._msgData() (../../node_modules/@openzeppelin/contracts/utils/Context.sol#21-23) is never used and should be removed
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dead-code
+
+Detector: solc-version
+Version constraint ^0.8.20 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)
+	- VerbatimInvalidDeduplication
+	- FullInlinerNonExpressionSplitArgumentEvaluationOrder
+	- MissingSideEffectsOnSelectorAccess.
+It is used by:
+	- ^0.8.20 (../../node_modules/@openzeppelin/contracts/access/Ownable.sol#4)
+	- ^0.8.20 (../../node_modules/@openzeppelin/contracts/access/Ownable2Step.sol#4)
+	- ^0.8.20 (../../node_modules/@openzeppelin/contracts/utils/Context.sol#4)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-versions-of-solidity
+contracts/CyberDAOGovernance.sol analyzed (4 contracts with 102 detectors), 13 result(s) found
+Multiple frameworks detected: solc, Solc-json. Using solc (highest priority). Use --compile-force-framework to override.
+'solc --version' running
+'solc @openzeppelin/=<dao-platform>/node_modules/@openzeppelin/ contracts/CyberDAOGovernance.sol --combined-json abi,ast,bin,bin-runtime,srcmap,srcmap-runtime,userdoc,devdoc,hashes --allow-paths .,E:\DAO\cyber-chain-work\dao-platform\packages\contracts\contracts' running
