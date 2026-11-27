@@ -1,0 +1,21 @@
+{
+  "records": 133,
+  "model_calls": 0,
+  "denominators": "all attempted records; failed or empty answers count as no match",
+  "groups": [
+    {
+      "model": "qwen3:4b-instruct",
+      "condition": "B2",
+      "n": 133,
+      "failed_n": 0,
+      "timeouts_n": 0,
+      "proxy_n": 58,
+      "strict_n": 53,
+      "proxy_rate": 0.4361,
+      "strict_rate": 0.3985,
+      "false_abstention_n": 26,
+      "median_wall_s": 39.1,
+      "max_wall_s": 109.6
+    }
+  ]
+}

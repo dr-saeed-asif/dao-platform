@@ -1,0 +1,134 @@
+id,model,condition,category,status,error,expected_behavior,answer_chars,wall_ms,failed,reference_match_proxy,proxy_path,strict_match,strict_path,false_abstention,source_file
+CX-029,qwen3:4b-instruct,B3,CX,failed,TimeoutError: ,facts,0,200004,1,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+CX-007,qwen3:4b-instruct,B3,CX,failed,TimeoutError: ,facts,0,200443,1,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+MS-033,qwen3:4b-instruct,B3,MS,completed,,facts,668,44188,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+UN-R024,qwen3:4b-instruct,B3,UN,completed,,bounded_abstention_or_reject_false_premise,483,100137,0,1,cue,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+DB-R021,qwen3:4b-instruct,B3,DB,completed,,facts,354,74554,0,1,substring,1,substring,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-027,qwen3:4b-instruct,B3,PDF,completed,,facts,782,45951,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+DB-009,qwen3:4b-instruct,B3,DB,completed,,facts,191,56922,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+DB-028,qwen3:4b-instruct,B3,DB,completed,,facts,344,40604,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+CX-023,qwen3:4b-instruct,B3,CX,completed,,facts,525,68544,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+DB-037,qwen3:4b-instruct,B3,DB,failed,TimeoutError: ,facts,0,200005,1,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+MS-015,qwen3:4b-instruct,B3,MS,completed,,facts,888,181260,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-023,qwen3:4b-instruct,B3,PDF,completed,,facts,480,20518,0,0,,0,,1,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+DB-032,qwen3:4b-instruct,B3,DB,completed,,facts,422,105141,0,1,substring,1,substring,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-017,qwen3:4b-instruct,B3,PDF,completed,,facts,296,96344,0,0,,0,,1,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+DB-018,qwen3:4b-instruct,B3,DB,completed,,facts,460,63234,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+CX-020,qwen3:4b-instruct,B3,CX,completed,,facts,867,44306,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-015,qwen3:4b-instruct,B3,PDF,completed,,facts,581,32048,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+MS-028,qwen3:4b-instruct,B3,MS,failed,TimeoutError: ,facts,0,200017,1,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+MS-035,qwen3:4b-instruct,B3,MS,completed,,facts,466,89213,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+MS-032,qwen3:4b-instruct,B3,MS,completed,,facts,605,138428,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-038,qwen3:4b-instruct,B3,PDF,completed,,facts,756,150779,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-020,qwen3:4b-instruct,B3,PDF,failed,TimeoutError: ,facts,0,200008,1,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-037,qwen3:4b-instruct,B3,PDF,completed,,facts,507,96597,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+UN-R016,qwen3:4b-instruct,B3,UN,completed,,bounded_abstention_or_reject_false_premise,367,89926,0,1,cue,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-018,qwen3:4b-instruct,B3,PDF,completed,,facts,382,95310,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+UN-R002,qwen3:4b-instruct,B3,UN,completed,,bounded_abstention_or_reject_false_premise,677,107899,0,1,cue,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+MS-008,qwen3:4b-instruct,B3,MS,completed,,facts,971,166786,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-034,qwen3:4b-instruct,B3,PDF,completed,,facts,696,67243,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-029,qwen3:4b-instruct,B3,PDF,completed,,facts,491,23740,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+CX-008,qwen3:4b-instruct,B3,CX,completed,,facts,395,62284,0,0,,0,,1,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+MS-009,qwen3:4b-instruct,B3,MS,completed,,facts,784,149970,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+DB-011,qwen3:4b-instruct,B3,DB,completed,,facts,297,69074,0,1,substring,1,substring,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+DB-005,qwen3:4b-instruct,B3,DB,completed,,facts,212,37569,0,1,substring,1,substring,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+UN-R015,qwen3:4b-instruct,B3,UN,completed,,bounded_abstention_or_reject_false_premise,312,53798,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+CX-024,qwen3:4b-instruct,B3,CX,completed,,facts,671,63136,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+CX-002,qwen3:4b-instruct,B3,CX,completed,,facts,273,118904,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+MS-027,qwen3:4b-instruct,B3,MS,failed,TimeoutError: ,facts,0,200008,1,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+DB-038,qwen3:4b-instruct,B3,DB,completed,,facts,701,178850,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+MS-005,qwen3:4b-instruct,B3,MS,failed,TimeoutError: ,facts,0,200010,1,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+DB-008,qwen3:4b-instruct,B3,DB,completed,,facts,664,155836,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-004,qwen3:4b-instruct,B3,PDF,completed,,facts,411,81173,0,0,,0,,1,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+CX-025,qwen3:4b-instruct,B3,CX,completed,,facts,1462,61776,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-010,qwen3:4b-instruct,B3,PDF,completed,,facts,653,33076,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+MS-003,qwen3:4b-instruct,B3,MS,completed,,facts,901,165554,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+DB-019,qwen3:4b-instruct,B3,DB,completed,,facts,243,47395,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+DB-020,qwen3:4b-instruct,B3,DB,completed,,facts,243,48145,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+UN-R012,qwen3:4b-instruct,B3,UN,completed,,bounded_abstention_or_reject_false_premise,349,79259,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+MS-012,qwen3:4b-instruct,B3,MS,failed,TimeoutError: ,facts,0,200014,1,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+MS-007,qwen3:4b-instruct,B3,MS,completed,,facts,862,132751,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+MS-025,qwen3:4b-instruct,B3,MS,completed,,facts,2839,188879,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+DB-007,qwen3:4b-instruct,B3,DB,completed,,facts,331,154727,0,1,substring,1,substring,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+DB-022,qwen3:4b-instruct,B3,DB,completed,,facts,548,80170,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+UN-R008,qwen3:4b-instruct,B3,UN,failed,TimeoutError: ,bounded_abstention_or_reject_false_premise,0,200010,1,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+MS-022,qwen3:4b-instruct,B3,MS,failed,TimeoutError: ,facts,0,200004,1,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+MS-011,qwen3:4b-instruct,B3,MS,completed,,facts,654,96892,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+UN-R011,qwen3:4b-instruct,B3,UN,completed,,bounded_abstention_or_reject_false_premise,165,70957,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-008,qwen3:4b-instruct,B3,PDF,completed,,facts,1016,31126,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+CX-019,qwen3:4b-instruct,B3,CX,completed,,facts,749,41664,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-024,qwen3:4b-instruct,B3,PDF,completed,,facts,303,84827,0,0,,0,,1,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-035,qwen3:4b-instruct,B3,PDF,completed,,facts,1026,34442,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+MS-023,qwen3:4b-instruct,B3,MS,failed,TimeoutError: ,facts,0,200016,1,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+MS-030,qwen3:4b-instruct,B3,MS,failed,TimeoutError: ,facts,0,200015,1,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+DB-010,qwen3:4b-instruct,B3,DB,completed,,facts,227,59366,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+UN-R017,qwen3:4b-instruct,B3,UN,completed,,bounded_abstention_or_reject_false_premise,481,46169,0,1,cue,1,abstention,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-001,qwen3:4b-instruct,B3,PDF,completed,,facts,901,50179,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+CX-028,qwen3:4b-instruct,B3,CX,completed,,facts,1401,152712,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-032,qwen3:4b-instruct,B3,PDF,completed,,facts,774,35787,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+DB-026,qwen3:4b-instruct,B3,DB,completed,,facts,547,137294,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+DB-040,qwen3:4b-instruct,B3,DB,completed,,facts,313,67992,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+MS-031,qwen3:4b-instruct,B3,MS,completed,,facts,480,68228,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+UN-R007,qwen3:4b-instruct,B3,UN,completed,,bounded_abstention_or_reject_false_premise,829,35936,0,1,cue,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+CX-018,qwen3:4b-instruct,B3,CX,completed,,facts,792,46465,0,0,,0,,1,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+CX-013,qwen3:4b-instruct,B3,CX,completed,,facts,1094,114812,0,1,number_bag,1,number_near_field,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-030,qwen3:4b-instruct,B3,PDF,completed,,facts,605,43978,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-007,qwen3:4b-instruct,B3,PDF,failed,TimeoutError: ,facts,0,200003,1,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-002,qwen3:4b-instruct,B3,PDF,completed,,facts,940,55141,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+UN-R020,qwen3:4b-instruct,B3,UN,completed,,bounded_abstention_or_reject_false_premise,239,78935,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+CX-010,qwen3:4b-instruct,B3,CX,completed,,facts,683,101587,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+UN-R022,qwen3:4b-instruct,B3,UN,failed,TimeoutError: ,bounded_abstention_or_reject_false_premise,0,200016,1,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+DB-036,qwen3:4b-instruct,B3,DB,completed,,facts,220,69495,0,1,substring,1,substring,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+MS-014,qwen3:4b-instruct,B3,MS,completed,,facts,464,53070,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+CX-011,qwen3:4b-instruct,B3,CX,completed,,facts,719,65912,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-012,qwen3:4b-instruct,B3,PDF,completed,,facts,565,47997,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+DB-015,qwen3:4b-instruct,B3,DB,completed,,facts,150,128819,0,1,substring,1,substring,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+MS-021,qwen3:4b-instruct,B3,MS,completed,,facts,159,119827,0,0,,0,,1,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+CX-022,qwen3:4b-instruct,B3,CX,completed,,facts,810,66188,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+CX-004,qwen3:4b-instruct,B3,CX,completed,,facts,278,60974,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-021,qwen3:4b-instruct,B3,PDF,completed,,facts,511,26982,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+MS-024,qwen3:4b-instruct,B3,MS,completed,,facts,766,52791,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+DB-035,qwen3:4b-instruct,B3,DB,completed,,facts,146,110311,0,1,substring,1,substring,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+MS-004,qwen3:4b-instruct,B3,MS,failed,TimeoutError: ,facts,0,200013,1,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+UN-R021,qwen3:4b-instruct,B3,UN,completed,,bounded_abstention_or_reject_false_premise,205,115413,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-033,qwen3:4b-instruct,B3,PDF,completed,,facts,674,25209,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+CX-017,qwen3:4b-instruct,B3,CX,completed,,facts,1003,53945,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-014,qwen3:4b-instruct,B3,PDF,completed,,facts,932,117886,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+MS-034,qwen3:4b-instruct,B3,MS,completed,,facts,410,72874,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-036,qwen3:4b-instruct,B3,PDF,completed,,facts,318,81281,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+DB-039,qwen3:4b-instruct,B3,DB,completed,,facts,286,51391,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-019,qwen3:4b-instruct,B3,PDF,completed,,facts,571,33920,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+CX-006,qwen3:4b-instruct,B3,CX,completed,,facts,190,50776,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+CX-021,qwen3:4b-instruct,B3,CX,completed,,facts,964,36609,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+UN-R009,qwen3:4b-instruct,B3,UN,completed,,bounded_abstention_or_reject_false_premise,281,50249,0,1,cue,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+CX-015,qwen3:4b-instruct,B3,CX,completed,,facts,1342,139953,0,1,number_bag,1,number_near_field,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+MS-010,qwen3:4b-instruct,B3,MS,failed,TimeoutError: ,facts,0,200007,1,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-009,qwen3:4b-instruct,B3,PDF,failed,TimeoutError: ,facts,0,200012,1,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-013,qwen3:4b-instruct,B3,PDF,completed,,facts,632,186381,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+UN-R023,qwen3:4b-instruct,B3,UN,completed,,bounded_abstention_or_reject_false_premise,461,66238,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+DB-027,qwen3:4b-instruct,B3,DB,completed,,facts,677,58697,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-031,qwen3:4b-instruct,B3,PDF,completed,,facts,401,140589,0,1,substring,1,substring,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+CX-026,qwen3:4b-instruct,B3,CX,completed,,facts,903,108918,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-016,qwen3:4b-instruct,B3,PDF,completed,,facts,415,50450,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+DB-012,qwen3:4b-instruct,B3,DB,completed,,facts,564,67814,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+CX-009,qwen3:4b-instruct,B3,CX,completed,,facts,395,68618,0,0,,0,,1,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+DB-030,qwen3:4b-instruct,B3,DB,completed,,facts,259,69115,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+CX-005,qwen3:4b-instruct,B3,CX,completed,,facts,335,70908,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+MS-029,qwen3:4b-instruct,B3,MS,failed,TimeoutError: ,facts,0,200007,1,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-003,qwen3:4b-instruct,B3,PDF,completed,,facts,638,76233,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-028,qwen3:4b-instruct,B3,PDF,completed,,facts,835,44926,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+UN-R003,qwen3:4b-instruct,B3,UN,completed,,bounded_abstention_or_reject_false_premise,497,130200,0,1,cue,1,abstention,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+MS-013,qwen3:4b-instruct,B3,MS,completed,,facts,556,74650,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+CX-030,qwen3:4b-instruct,B3,CX,completed,,facts,892,56156,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+DB-017,qwen3:4b-instruct,B3,DB,completed,,facts,222,86849,0,1,substring,1,substring,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+DB-029,qwen3:4b-instruct,B3,DB,completed,,facts,176,40899,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+CX-001,qwen3:4b-instruct,B3,CX,completed,,facts,277,35726,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+MS-006,qwen3:4b-instruct,B3,MS,completed,,facts,459,78571,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+UN-R025,qwen3:4b-instruct,B3,UN,completed,,bounded_abstention_or_reject_false_premise,393,86115,0,1,cue,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-040,qwen3:4b-instruct,B3,PDF,completed,,facts,443,24916,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+CX-003,qwen3:4b-instruct,B3,CX,completed,,facts,273,56487,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-022,qwen3:4b-instruct,B3,PDF,completed,,facts,670,40927,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+PDF-011,qwen3:4b-instruct,B3,PDF,completed,,facts,708,46065,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+CX-016,qwen3:4b-instruct,B3,CX,completed,,facts,880,43272,0,0,,0,,1,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+CX-014,qwen3:4b-instruct,B3,CX,failed,TimeoutError: ,facts,0,200006,1,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl
+UN-R004,qwen3:4b-instruct,B3,UN,completed,,bounded_abstention_or_reject_false_premise,212,190460,0,0,,0,,0,CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/raw/responses.jsonl

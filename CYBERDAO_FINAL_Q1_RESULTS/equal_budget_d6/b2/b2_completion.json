@@ -1,0 +1,8 @@
+{
+  "records": 133,
+  "planned_records": 266,
+  "models": [
+    "qwen3:4b-instruct"
+  ],
+  "human_reviewed": false
+}

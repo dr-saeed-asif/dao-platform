@@ -1,0 +1,36 @@
+{
+  "captured_utc": "2026-11-27T11:28:09.616485+00:00",
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.2",
+  "cpu": {
+    "model": "Intel(R) Core(TM) Ultra 7 155U",
+    "logical_cores": 14,
+    "architecture": "AMD64"
+  },
+  "ram": {
+    "total_gib": 31.51,
+    "available_gib_at_capture": 7.57
+  },
+  "gpu": {
+    "nvidia": [
+      {
+        "name": "NVIDIA GeForce RTX 3050 4GB Laptop GPU",
+        "memory_total_mib": 4096,
+        "memory_used_mib_at_capture": 1166,
+        "driver": "610.91"
+      }
+    ]
+  },
+  "ollama": {
+    "version": "0.40.5",
+    "loaded_models": [
+      {
+        "name": "qwen3-embedding:0.6b",
+        "size_bytes": 1212080455,
+        "size_vram_bytes": 1212080455,
+        "gpu_fraction": 1.0,
+        "quantization": "Q8_0"
+      }
+    ]
+  }
+}
