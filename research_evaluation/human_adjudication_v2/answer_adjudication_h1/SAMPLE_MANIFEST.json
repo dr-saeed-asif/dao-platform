@@ -1,17 +1,18 @@
 {
-  "generated_utc": "2026-11-27T07:29:00.285771+00:00",
+  "generated_utc": "2026-11-27T12:39:53.620907+00:00",
   "purpose": "H1 blinded human adjudication of saved answers; no model calls",
   "seed": 20261127,
   "conditions": [
     "B2",
     "B4",
-    "A12"
+    "A12",
+    "B2_SQL"
   ],
   "models": [
     "qwen3:0.6b",
     "qwen3:4b-instruct"
   ],
-  "population_responses": 798,
+  "population_responses": 1064,
   "questions_drawn": 56,
   "question_quota_by_category": {
     "CX": 12,
@@ -78,42 +79,46 @@
     "UN-R021",
     "UN-R022"
   ],
-  "items_for_rating": 317,
-  "excluded_empty_answers": 19,
+  "items_for_rating": 426,
+  "excluded_empty_answers": 22,
   "items_by_model_condition": {
     "qwen3:0.6b / A12": 56,
     "qwen3:0.6b / B2": 56,
+    "qwen3:0.6b / B2_SQL": 56,
     "qwen3:0.6b / B4": 56,
     "qwen3:4b-instruct / A12": 52,
     "qwen3:4b-instruct / B2": 44,
+    "qwen3:4b-instruct / B2_SQL": 53,
     "qwen3:4b-instruct / B4": 53
   },
   "items_by_category": {
-    "CX": 68,
-    "DB": 62,
-    "MS": 63,
-    "PDF": 84,
-    "UN": 40
+    "CX": 91,
+    "DB": 84,
+    "MS": 84,
+    "PDF": 113,
+    "UN": 54
   },
   "blinding": "Rater files and evidence omit model, condition, question ID and automatic scores; items are shuffled; sources show only source_id, content, filename and page. Answer style and citation prefixes ([G] governance sources never occur under B2) can still hint at the pipeline.",
   "rater_files_sha256": {
-    "rater_1/ANSWER_RATINGS_H1_rater_1.csv": "9150bc1e55a70d0079497b4a631dc54538182f7f2e464b7fd270de64e732edf2",
-    "rater_2/ANSWER_RATINGS_H1_rater_2.csv": "9150bc1e55a70d0079497b4a631dc54538182f7f2e464b7fd270de64e732edf2"
+    "rater_1/ANSWER_RATINGS_H1_rater_1.csv": "4a08dd3b24f160eebdb11df8004209d5033d911f05dae8e4646cb2790a5d3096",
+    "rater_2/ANSWER_RATINGS_H1_rater_2.csv": "4a08dd3b24f160eebdb11df8004209d5033d911f05dae8e4646cb2790a5d3096"
   },
   "rater_files_identical": true,
   "evidence_sha256": {
-    "ITEM_EVIDENCE.jsonl": "6568a3423b8215d41642fd8cdd23b1605b171418cd2ad54f569439a3d09cd583",
-    "ITEM_EVIDENCE.md": "2eb9e796546840989648d4e41d7939c074de657f94dcd0c27fd8ee2c3e1f866f"
+    "ITEM_EVIDENCE.jsonl": "144bd4892aee7e81f6835eddf642ba9f72061bc80d4aece6fa41e15c782b54d9",
+    "ITEM_EVIDENCE.md": "b97ac3d6886cf3e8f4879ad80d967ab8346328aba2998a9a83f78e6455e7b4e1"
   },
-  "coordinator_key_sha256": "e277515a1075220c403e5329b12aea557605e5dddf2a0e1202654f1f821d0593",
+  "coordinator_key_sha256": "af606052d7814931ff23aafacd2f38ed3a17f69c280fd48337233f283c615795",
   "inputs_sha256": {
     "CYBERDAO_FINAL_Q1_RESULTS/raw/responses.jsonl": "0843f3a7582bc9770c342cb2ebafe9037d987506eb92dfaeda94b0d5855e23a2",
     "CYBERDAO_FINAL_Q1_RESULTS/raw/frozen_rag_responses.jsonl": "8db20e29fb9e99247713e0f79dba86847a9e20be107a3198dae865822119dd6b",
+    "CYBERDAO_FINAL_Q1_RESULTS/b2_sql_d7/raw/responses.jsonl": "1382c56f6ce4af2657d0d3edc45e653437366b34fa21829944025063046e861b",
     "CYBERDAO_FINAL_Q1_RESULTS/live_campaign/raw/responses.jsonl": "2b63d4dd355661a9c345fc11165b8b6546adfe6674e346d216f0cc3859f00a18",
     "research_evaluation/exploratory_frozen_v2/remaining_unexposed_questions.json": "8ee57c7670f38bf27a1461c5e3051886463f896b9dd46446e8bab53b8e192508",
     "research_evaluation/benchmark_200/versions/claude_adjudicated_v3/confirmatory_gold.json": "d4d407a1bf66e8c249af4bd6a08fa80db9da2bd48186d6a4962967a3e1555a09",
     "CYBERDAO_FINAL_Q1_RESULTS/per_question_strict_metrics.csv": "6eb7ff7128e2672ff7ba6687157d802b022aa77f61e77449293cb9f78f0c7562",
-    "research_evaluation/human_adjudication_v2/templates/ANSWER_RATING_TEMPLATE.csv": "486a5b5ff19e77c9555d978b503d3a58ec333ccd64e583fe2c3928a6c646258d",
-    "research_evaluation/human_adjudication_v2/answer_adjudication_h1/build_sample.py": "dc114d8460b773fee278bad9966a39b31796fdac70279a351e3f32287d5224af"
+    "CYBERDAO_FINAL_Q1_RESULTS/b2_sql_d7/scored/scored_per_question.csv": "a6a12b2ad6c92913f01a9b64ea476b684918dc7ee504147323a39e760fb7c84b",
+    "research_evaluation/human_adjudication_v2/templates/ANSWER_RATING_TEMPLATE.csv": "df8a6d73cce2f19ad67d3630b445327ef970868229352fd2fa5a789b5eb61e13",
+    "research_evaluation/human_adjudication_v2/answer_adjudication_h1/build_sample.py": "b1591a42004ed68b9db9994f814ede72f972179ebeb98e464291e66966fb20dc"
   }
 }

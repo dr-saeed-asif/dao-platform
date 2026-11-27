@@ -109,7 +109,9 @@ class Submissions(unittest.TestCase):
         self.assertGreaterEqual(high, primary['kappa'])
         self.assertEqual(sum(sum(row.values()) for row in primary['confusion_rater_1_rows_rater_2_columns'].values()), len(pairs))
         self.assertEqual(sum(g['paired_n'] for g in report['primary_by_model_condition']), len(pairs))
-        self.assertEqual(len(report['primary_by_model_condition']), 6)
+        with (HERE / 'coordinator_only' / 'SAMPLE_KEY.csv').open(encoding='utf-8-sig', newline='') as f:
+            cells = {(r['model'], r['condition']) for r in csv.DictReader(f)}
+        self.assertEqual(len(report['primary_by_model_condition']), len(cells))
         for name in ('agreement.json', 'AGREEMENT.md', 'disagreements.csv'):
             self.assertTrue((self.tmp / 'out' / name).exists())
 

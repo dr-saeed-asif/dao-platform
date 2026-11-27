@@ -26,6 +26,7 @@ FROZEN = ['item_id', 'question', 'scope_label', 'dao_id', 'proposal_id',
           'reference_answer_provisional', 'reference_evidence', 'answer']
 LABELS = {
     'whole_answer_correct': {'yes', 'no', 'uncertain'},
+    'reference_correct': {'yes', 'no', 'uncertain'},
     'abstained': {'yes', 'no'},
     'material_incorrect_claim': {'yes', 'no', 'uncertain'},
     'citations_support_answer': {'yes', 'partial', 'no', 'no_citations'},

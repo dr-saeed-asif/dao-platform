@@ -1,7 +1,7 @@
 """Build the H1 blinded answer-adjudication sample (no model calls).
 
-Population: saved responses for conditions B2, B4 and A12 from both models
-(6 cells x 133 questions). Questions are drawn stratified by category; every
+Population: saved responses for conditions B2, B4, A12 and B2_SQL (the D7 baseline, run
+2026-11-27) from both models (8 cells x 133 questions). Questions are drawn stratified by category; every
 non-empty response of a drawn question is included, so conditions can be
 compared on the same questions. Items are shuffled and given blinded IDs.
 Model, condition and automatic scores go only to coordinator_only/.
@@ -23,18 +23,20 @@ RESULTS = ROOT / 'CYBERDAO_FINAL_Q1_RESULTS'
 RE = ROOT / 'research_evaluation'
 TEMPLATE = HERE.parent / 'templates' / 'ANSWER_RATING_TEMPLATE.csv'
 RESPONSE_FILES = [RESULTS / 'raw/responses.jsonl', RESULTS / 'raw/frozen_rag_responses.jsonl',
+                  RESULTS / 'b2_sql_d7/raw/responses.jsonl',
                   RESULTS / 'live_campaign/raw/responses.jsonl']
 QUESTIONS = RE / 'exploratory_frozen_v2/remaining_unexposed_questions.json'
 GOLD = RE / 'benchmark_200/versions/claude_adjudicated_v3/confirmatory_gold.json'
 AUTO = RESULTS / 'per_question_strict_metrics.csv'
+AUTO_B2_SQL = RESULTS / 'b2_sql_d7/scored/scored_per_question.csv'
 
-CONDITIONS = ('B2', 'B4', 'A12')
+CONDITIONS = ('B2', 'B4', 'A12', 'B2_SQL')
 SEED = 20261127
 QUESTIONS_N = 56
 MIN_ITEMS = 300
 FROZEN = ['item_id', 'question', 'scope_label', 'dao_id', 'proposal_id',
           'reference_answer_provisional', 'reference_evidence', 'answer']
-RATING = ['rater_id', 'reviewed_utc', 'independent_review_attestation', 'whole_answer_correct',
+RATING = ['rater_id', 'reviewed_utc', 'independent_review_attestation', 'whole_answer_correct', 'reference_correct',
           'abstained', 'material_incorrect_claim', 'citations_support_answer', 'confidence', 'notes']
 
 
@@ -86,11 +88,11 @@ def main():
     questions = {q['id']: q for q in read_json(QUESTIONS)}
     gold = {g['id']: g for g in read_json(GOLD)}
     auto = {(r['id'], r['model'], r['condition']): r
-            for r in csv.DictReader(AUTO.open(encoding='utf-8'))}
+            for path in (AUTO, AUTO_B2_SQL) for r in csv.DictReader(path.open(encoding='utf-8-sig'))}
     responses = [json.loads(line) for f in RESPONSE_FILES for line in f.read_text(encoding='utf-8').splitlines()]
     cells = [r for r in responses if r['condition'] in CONDITIONS]
     models = sorted({r['model'] for r in cells})
-    assert len(models) == 2 and len(cells) == 6 * len(questions), (models, len(cells))
+    assert len(models) == 2 and len(cells) == 2 * len(CONDITIONS) * len(questions), (models, len(cells))
 
     rng = random.Random(SEED)
     by_category = defaultdict(list)
@@ -98,6 +100,9 @@ def main():
         by_category[questions[qid]['category']].append(qid)
     quota = allocate({k: len(v) for k, v in by_category.items()}, QUESTIONS_N)
     drawn = sorted(qid for cat in sorted(by_category) for qid in rng.sample(by_category[cat], quota[cat]))
+    previous = HERE / 'SAMPLE_MANIFEST.json'
+    if previous.exists():   # adding a condition must not change which questions are sampled
+        assert drawn == json.loads(previous.read_text(encoding='utf-8'))['question_ids_drawn'], 'question draw changed'
 
     included, excluded = [], []
     for r in sorted(cells, key=lambda r: (r['id'], r['model'], r['condition'])):
@@ -167,7 +172,7 @@ def main():
         'rater_files_identical': len(set(rater_files.values())) == 1,
         'evidence_sha256': {'ITEM_EVIDENCE.jsonl': sha(HERE / 'ITEM_EVIDENCE.jsonl'), 'ITEM_EVIDENCE.md': sha(HERE / 'ITEM_EVIDENCE.md')},
         'coordinator_key_sha256': sha(HERE / 'coordinator_only' / 'SAMPLE_KEY.csv'),
-        'inputs_sha256': {str(p.relative_to(ROOT)).replace('\\', '/'): sha(p) for p in [*RESPONSE_FILES, QUESTIONS, GOLD, AUTO, TEMPLATE, Path(__file__)]},
+        'inputs_sha256': {str(p.relative_to(ROOT)).replace('\\', '/'): sha(p) for p in [*RESPONSE_FILES, QUESTIONS, GOLD, AUTO, AUTO_B2_SQL, TEMPLATE, Path(__file__)]},
     }
     (HERE / 'SAMPLE_MANIFEST.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
     print(json.dumps({k: manifest[k] for k in ('questions_drawn', 'items_for_rating', 'excluded_empty_answers', 'items_by_model_condition', 'items_by_category')}, indent=1))

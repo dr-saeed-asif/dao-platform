@@ -4,10 +4,12 @@ Two raters independently label a stratified, blinded sample of saved answers. Co
 
 ## Sample
 
-- **Population:** the 798 saved responses for conditions B2, B4 and A12 from qwen3:0.6b and qwen3:4b-instruct (133 questions per cell). Inputs and hashes are in `SAMPLE_MANIFEST.json`.
-- **Draw:** 56 of the 133 questions, stratified by category with proportional allocation (PDF 15, CX 12, MS 11, DB 11, UN 7), seed 20261127.
-- **Responses:** every non-empty response to a drawn question from all six cells, so conditions are compared on the same questions. That gives **317 items**.
-  - 19 empty answers are excluded and listed in `coordinator_only/EXCLUDED_EMPTY_ANSWERS.csv`. Twelve of them are qwen3:4b-instruct B2, so that cell has 44 items. The other cells have 52 to 56.
+- **Population:** the 1,064 saved responses for conditions B2, B4, A12 and B2_SQL (the D7 baseline) from qwen3:0.6b and qwen3:4b-instruct (133 questions per cell). Inputs and hashes are in `SAMPLE_MANIFEST.json`.
+- **Draw:** 56 of the 133 questions, stratified by category with proportional allocation (PDF 15, CX 12, MS 11, DB 11, UN 7), seed 20261127. Adding B2_SQL did not change the draw: the builder asserts the drawn IDs equal the previous manifest's.
+- **Responses:** every non-empty response to a drawn question from all eight cells, so conditions are compared on the same questions. That gives **426 items**.
+  - 22 empty answers are excluded and listed in `coordinator_only/EXCLUDED_EMPTY_ANSWERS.csv`. Twelve of them are qwen3:4b-instruct B2, so that cell has 44 items; 4B B2_SQL has 53. The other cells have 52 to 56.
+- **Rater columns:** besides the answer labels, `reference_correct` records whether the AI-drafted reference answer is itself right.
+- **History:** a 317-item version (B2, B4, A12 only) was built first and committed in `dff5aaf`. The agent did not send it to anyone. If it was handed out, any ratings returned for it use different item IDs and must not be mixed with this sample.
 - **Blinding:**
   - Items are shuffled and renamed `H1-0001…`.
   - Rater files and evidence omit model, condition, question ID and automatic scores.

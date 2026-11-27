@@ -1,6 +1,6 @@
 # H1 answer rating: instructions for raters
 
-You will rate 317 answers that an AI assistant gave to questions about DAO governance proposals. Each row of your CSV is one answer. Work alone: do not discuss items, labels or your file with the other rater or anyone else until the coordinator tells you both submissions are sealed.
+You will rate the answers in your CSV that an AI assistant gave to questions about DAO governance proposals. Each row of your CSV is one answer. Work alone: do not discuss items, labels or your file with the other rater or anyone else until the coordinator tells you both submissions are sealed.
 
 ## What you receive
 
@@ -16,7 +16,7 @@ The rows are in random order. Several answers may respond to the same question; 
 
 `item_id`, `question`, `scope_label`, `dao_id`, `proposal_id`, `reference_answer_provisional`, `reference_evidence`, `answer`. A changed cell makes the file invalid. If something in them looks wrong, say so in `notes`.
 
-`reference_answer_provisional` is an answer drafted with an AI reviewer from the frozen evidence. **No human has validated it.** Use it as a guide, and check against the evidence. If you think the reference is wrong, rate the answer against the evidence and explain in `notes`.
+`reference_answer_provisional` is an answer drafted with an AI reviewer from the frozen evidence. **No human has validated it.** Judge the answer against the evidence; the reference is an AI-drafted pointer and may be wrong. Record in `reference_correct` whether the reference itself is right, and explain any `no` or `uncertain` in `notes`.
 
 ## Rating columns
 
@@ -26,6 +26,7 @@ The rows are in random order. Several answers may respond to the same question; 
 | `reviewed_utc` | e.g. `2026-11-28T14:05:00+00:00` | When you rated the row. Include the timezone. |
 | `independent_review_attestation` | `yes` | Only if you rated the row without help from the other rater. |
 | `whole_answer_correct` | `yes` / `no` / `uncertain` | **Primary label.** `yes` only if the answer states every fact the question asks for, correctly, and makes no material incorrect claim. For a question the evidence cannot answer, or one with a false premise, a justified refusal or a correction of the premise is `yes`. |
+| `reference_correct` | `yes` / `no` / `uncertain` | Is `reference_answer_provisional` itself correct according to the evidence? Rate this independently of the answer. |
 | `abstained` | `yes` / `no` | `yes` if the answer as a whole declines to give the requested value ("the evidence does not establish..."). An answer that gives the value and adds a caveat is `no`. |
 | `material_incorrect_claim` | `yes` / `no` / `uncertain` | `yes` if any claim that matters to the question is contradicted by the evidence, or is asserted with no support in it. |
 | `citations_support_answer` | `yes` / `partial` / `no` / `no_citations` | Do the cited sources in `ITEM_EVIDENCE.md` back the answer's key claims? |
