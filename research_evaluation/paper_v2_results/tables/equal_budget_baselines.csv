@@ -1,0 +1,5 @@
+model,condition,budget,n,failed_n,timeouts_n,proxy_n,strict_n,strict_rate,strict_wilson_lo,strict_wilson_hi,false_abstention_n,median_wall_s,max_wall_s
+qwen3:4b-instruct,B2,original (extra 100 s per-call cap),133,26,26,47,42,0.3158,0.2429,0.399,25,39.9,100.5
+qwen3:4b-instruct,B2,equal (200 s case deadline only); complete,133,0,0,58,53,0.3985,0.3193,0.4834,26,39.1,109.6
+qwen3:4b-instruct,B3,original (extra 100 s per-call cap),133,26,26,18,13,0.0977,0.058,0.1601,8,73.4,1979.1
+qwen3:4b-instruct,B3,equal (200 s case deadline only); complete,133,19,19,20,14,0.1053,0.0637,0.1689,9,74.6,200.4

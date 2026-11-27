@@ -1,0 +1,17 @@
+id,expected,before,after,freshness,correct_after,fault_accepted_after
+clean,verified,verified,verified,fresh,True,False
+stale-coherent-provider,unverified,verified,unverified,stale,True,False
+lagging-provider,unverified,unverified,unverified,fresh,True,False
+wrong-chain,mismatched,mismatched,mismatched,,True,False
+inconsistent-block-hash,unverified,unverified,unverified,fresh,True,False
+missing-log,mismatched,mismatched,mismatched,fresh,True,False
+duplicate-log,verified,verified,verified,fresh,True,False
+out-of-order,verified,verified,verified,fresh,True,False
+partial-range,unavailable,unavailable,unavailable,fresh,True,False
+timeout,unavailable,unavailable,unavailable,,True,False
+connection,unavailable,unavailable,unavailable,,True,False
+malformed,unavailable,unavailable,unavailable,fresh,True,False
+reorg,unverified,unverified,unverified,fresh,True,False
+checkpoint-behind,unverified,unverified,unverified,fresh,True,False
+checkpoint-missing,unverified,unverified,unverified,fresh,True,False
+joint-omission,unverified,unverified,unverified,fresh,True,False

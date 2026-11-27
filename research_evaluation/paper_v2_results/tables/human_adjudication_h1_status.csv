@@ -1,0 +1,2 @@
+items_for_rating,questions_drawn,excluded_empty_answers,conditions,models,ratings_returned,cohen_kappa
+426,56,22,B2 B4 A12 B2_SQL,qwen3:0.6b qwen3:4b-instruct,0,pending: no ratings returned yet; script tested on dummy labels only

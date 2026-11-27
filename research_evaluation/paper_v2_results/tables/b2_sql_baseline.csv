@@ -1,0 +1,7 @@
+model,condition,source,n,failed_n,timeouts_n,proxy_n,strict_n,strict_rate,strict_wilson_lo,strict_wilson_hi,false_abstention_n,median_wall_s,max_wall_s
+qwen3:0.6b,B2,original campaign,133,0,0,39,35,0.2632,0.1957,0.3439,18,2.2,3.6
+qwen3:0.6b,B4,original campaign,133,0,0,23,21,0.1579,0.1057,0.2293,16,4.9,14.1
+qwen3:0.6b,B2_SQL,D7 new baseline,133,0,0,52,42,0.3158,0.2429,0.399,5,3.3,18.2
+qwen3:4b-instruct,B2,original campaign,133,26,26,47,42,0.3158,0.2429,0.399,25,39.9,100.5
+qwen3:4b-instruct,B4,original campaign,133,8,7,64,56,0.4211,0.3405,0.506,4,89.0,200.0
+qwen3:4b-instruct,B2_SQL,D7 new baseline,133,9,9,104,79,0.594,0.509,0.6737,1,88.4,200.0

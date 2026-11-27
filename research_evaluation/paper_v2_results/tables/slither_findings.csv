@@ -1,0 +1,7 @@
+impact,detector,count
+Informational,dead-code,2
+Informational,pragma,1
+Informational,solc-version,1
+Low,missing-zero-check,1
+Low,timestamp,5
+Medium,uninitialized-local,3

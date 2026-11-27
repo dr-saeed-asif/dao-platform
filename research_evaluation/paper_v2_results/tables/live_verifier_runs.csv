@@ -1,0 +1,4 @@
+run,started_utc,proposals,finality_depth,verified_n,unverified_n,mismatched_n,pin_indexer_checkpoint_n,pin_finalized_head_n,checkpoint_current_n,event_scan_partial_n,staleness_min,staleness_max,verifier_commit,note,loaded_verifier_sha256
+run_20261127T074331Z_depth12,2026-11-27T07:43:31.219Z,40,12,3,36,1,0,39,3,12,12,12,052aca40d3b4465cb16a73539f3761d2fb699eaa,before D9 (no checkpoint hashes),345d4b6f92fac0b4ef35ef5688bcad473244e3b08fde8c51716918b021420ccc
+run_20261127T081005Z_depth12,2026-11-27T08:10:05.742Z,40,12,23,16,1,38,1,39,12,12,27,052aca40d3b4465cb16a73539f3761d2fb699eaa,after D9 (hashes + indexer confirmations),
+run_20261127T124757Z_depth12,2026-11-27T12:47:57.114Z,40,12,23,16,1,38,1,39,12,12,75,052aca40d3b4465cb16a73539f3761d2fb699eaa,after D9 (hashes + indexer confirmations),10f9cd05d26b15978767151c92607707118d57d410e350245dc07c0659d07f09

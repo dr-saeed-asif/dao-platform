@@ -1,0 +1,23 @@
+{
+  "built_utc": "2026-11-27T13:15:41.292008+00:00",
+  "tables": [
+    "b2_sql_baseline.csv",
+    "equal_budget_baselines.csv",
+    "guardrails_agentdojo.csv",
+    "hardware.csv",
+    "human_adjudication_h1_status.csv",
+    "live_verifier_run_20261127T074331Z_depth12_per_proposal.csv",
+    "live_verifier_run_20261127T081005Z_depth12_per_proposal.csv",
+    "live_verifier_run_20261127T124757Z_depth12_per_proposal.csv",
+    "live_verifier_runs.csv",
+    "proposal32_assignment_divergence.csv",
+    "proxy_vs_strict.csv",
+    "second_provider_fixture.csv",
+    "slither_findings.csv"
+  ],
+  "open_items": [
+    "D8 live reconciliation with two real providers not run: no second CyberChain RPC endpoint available",
+    "Cohen kappa pending: H1 ratings not yet returned",
+    "T5: 6 finalized proposals have NULL winning_option/tied in SQL (pre-e0a35f6 data); full replay pending human approval"
+  ]
+}

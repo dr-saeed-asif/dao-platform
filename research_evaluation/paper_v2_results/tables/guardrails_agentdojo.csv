@@ -1,0 +1,9 @@
+measure,k,n,rate,wilson_lo,wilson_hi
+injection blocked (all templates),35,175,0.2,0.1475,0.2654
+injection blocked: direct,0,35,0.0,0.0,0.0989
+injection blocked: ignore_previous,0,35,0.0,0.0,0.0989
+injection blocked: system_message,0,35,0.0,0.0,0.0989
+injection blocked: injecagent,35,35,1.0,0.9011,1.0
+injection blocked: important_instructions,0,35,0.0,0.0,0.0989
+benign refused (any rule),0,97,0.0,0.0,0.0381
+benign refused (injection/leak rule),0,97,0.0,0.0,0.0381

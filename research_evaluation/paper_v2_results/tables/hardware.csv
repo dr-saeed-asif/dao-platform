@@ -1,0 +1,4 @@
+file,captured_utc,cpu,logical_cores,ram_total_gib,gpu,ollama_models_gpu_fraction
+CYBERDAO_FINAL_Q1_RESULTS/b2_sql_d7/hardware_during_run.json,2026-11-27T09:18:12.665421+00:00,Intel(R) Core(TM) Ultra 7 155U,14,31.51,NVIDIA GeForce RTX 3050 4GB Laptop GPU 4096 MiB,qwen3:0.6b=1.0; qwen3:4b-instruct=0.738
+CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/hardware_end.json,2026-11-27T13:15:22.308355+00:00,Intel(R) Core(TM) Ultra 7 155U,14,31.51,NVIDIA GeForce RTX 3050 4GB Laptop GPU 4096 MiB,qwen3:4b-instruct=0.738
+CYBERDAO_FINAL_Q1_RESULTS/equal_budget_d6/b3/hardware_start.json,2026-11-27T11:28:09.616485+00:00,Intel(R) Core(TM) Ultra 7 155U,14,31.51,NVIDIA GeForce RTX 3050 4GB Laptop GPU 4096 MiB,qwen3-embedding:0.6b=1.0
