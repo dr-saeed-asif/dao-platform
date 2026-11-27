@@ -1,0 +1,51 @@
+# H1: blinded human adjudication of answers (coordinator notes)
+
+Two raters independently label a stratified, blinded sample of saved answers. Cohen's kappa measures their agreement. Disagreements then go to a third reviewer. No model is called at any step.
+
+## Sample
+
+- **Population:** the 798 saved responses for conditions B2, B4 and A12 from qwen3:0.6b and qwen3:4b-instruct (133 questions per cell). Inputs and hashes are in `SAMPLE_MANIFEST.json`.
+- **Draw:** 56 of the 133 questions, stratified by category with proportional allocation (PDF 15, CX 12, MS 11, DB 11, UN 7), seed 20261127.
+- **Responses:** every non-empty response to a drawn question from all six cells, so conditions are compared on the same questions. That gives **317 items**.
+  - 19 empty answers are excluded and listed in `coordinator_only/EXCLUDED_EMPTY_ANSWERS.csv`. Twelve of them are qwen3:4b-instruct B2, so that cell has 44 items. The other cells have 52 to 56.
+- **Blinding:**
+  - Items are shuffled and renamed `H1-0001…`.
+  - Rater files and evidence omit model, condition, question ID and automatic scores.
+  - Sources show only ID, content, filename and page, because the other metadata named the pipeline.
+  - **Limit:** answer style and citation prefixes can still hint at the system ([G] governance sources never appear under B2).
+
+Regenerate with `python build_sample.py`. The output is deterministic apart from the manifest timestamp.
+
+## Files
+
+| Path | Who sees it |
+|---|---|
+| `rater_1/ANSWER_RATINGS_H1_rater_1.csv`, `rater_2/ANSWER_RATINGS_H1_rater_2.csv` | One rater each. Blank and identical. Built from `../templates/ANSWER_RATING_TEMPLATE.csv`. |
+| `ITEM_EVIDENCE.md` (readable), `ITEM_EVIDENCE.jsonl` | Both raters |
+| `RATER_INSTRUCTIONS.md` | Both raters |
+| `handoff/H1_rater_N.zip` | One rater each: their CSV, the evidence and the instructions (regenerate with `python make_handoff.py`) |
+| `coordinator_only/SAMPLE_KEY.csv` | **Coordinator only.** Unblinding key with model, condition, question ID and the proxy/strict automatic scores. |
+| `kappa.py`, `test_kappa.py`, `kappa-dummy-tests.log` | Coordinator |
+
+`coordinator_only/`, `handoff/` and `submissions/` are git-ignored. All three are regenerable or private. Rater blinding assumes raters do not have access to this repository.
+
+## After the raters return their files
+
+1. Store the returned files unchanged as `submissions/rater_1.csv` and `submissions/rater_2.csv`. Record their SHA-256 hashes.
+2. Validate and compute agreement into a fresh directory:
+
+   ```
+   python kappa.py --rater-1 submissions/rater_1.csv --rater-2 submissions/rater_2.csv --out submissions/agreement-01
+   ```
+
+   - The script rejects the files (exit code 2, nothing written) if:
+     - item IDs differ, are duplicated or are missing;
+     - any frozen column was edited (line-ending changes from spreadsheets are tolerated);
+     - a label isn't in the allowed set;
+     - `reviewed_utc` lacks a timezone or attestation is missing;
+     - both files carry the same `rater_id`.
+   - Kappa uses only items both raters labelled. Blanks are reported as missing. The 95% interval is an item bootstrap with 2,000 resamples.
+   - Output: `agreement.json`, `AGREEMENT.md` and `disagreements.csv` (input for the third reviewer).
+3. Only after both submissions are sealed, add `--key coordinator_only/SAMPLE_KEY.csv` to break the primary label down by model and condition. That is the unblinding step.
+
+The script has been tested on dummy labels only (`python -m unittest test_kappa -v`, 10 tests). No real ratings exist yet.
