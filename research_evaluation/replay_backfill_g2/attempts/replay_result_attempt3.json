@@ -1,0 +1,30 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/v1/proposals/sync/governance",
+    "body": {
+      "full": true
+    },
+    "header": "x-wallet-address: DAO_ADMIN_ADDRESS"
+  },
+  "node_env": "development",
+  "started_utc": "2026-11-28T12:14:31.053Z",
+  "finished_utc": "2026-11-28T12:30:02.115Z",
+  "duration_s": 931.062,
+  "http_status": 201,
+  "response": {
+    "mode": "FULL",
+    "fromBlock": "15463875",
+    "toBlock": "21071342",
+    "batches": 5608,
+    "indexed": {
+      "proposals": 0,
+      "assignments": 110,
+      "unassignments": 2,
+      "votes": 30,
+      "cancellations": 1,
+      "finalizations": 6
+    },
+    "coverage": "scan_progress"
+  }
+}

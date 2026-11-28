@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/proposals/sync/governance",
+    "body": {
+      "full": true
+    },
+    "header": "x-wallet-address: DAO_ADMIN_ADDRESS"
+  },
+  "node_env": "development",
+  "started_utc": "2026-11-28T12:13:21.556Z",
+  "finished_utc": "2026-11-28T12:13:21.572Z",
+  "duration_s": 0.016,
+  "http_status": 404,
+  "response": {
+    "message": "Cannot POST /proposals/sync/governance",
+    "error": "Not Found",
+    "statusCode": 404
+  }
+}

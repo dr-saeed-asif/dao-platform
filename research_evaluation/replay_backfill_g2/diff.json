@@ -1,0 +1,301 @@
+{
+  "before_file": "pre_replay_snapshot.json",
+  "after_file": "after_snapshot.json",
+  "proposals_before": 40,
+  "proposals_after": 40,
+  "targets": [
+    {
+      "on_chain_id": "5",
+      "id": "onchain-5",
+      "before": {
+        "winning_option": null,
+        "tied": null
+      },
+      "after": {
+        "winning_option": 0,
+        "tied": true
+      },
+      "filled": true
+    },
+    {
+      "on_chain_id": "6",
+      "id": "onchain-6",
+      "before": {
+        "winning_option": null,
+        "tied": null
+      },
+      "after": {
+        "winning_option": 0,
+        "tied": true
+      },
+      "filled": true
+    },
+    {
+      "on_chain_id": "7",
+      "id": "onchain-7",
+      "before": {
+        "winning_option": null,
+        "tied": null
+      },
+      "after": {
+        "winning_option": 0,
+        "tied": false
+      },
+      "filled": true
+    },
+    {
+      "on_chain_id": "14",
+      "id": "onchain-14",
+      "before": {
+        "winning_option": null,
+        "tied": null
+      },
+      "after": {
+        "winning_option": 0,
+        "tied": true
+      },
+      "filled": true
+    },
+    {
+      "on_chain_id": "23",
+      "id": "onchain-23",
+      "before": {
+        "winning_option": null,
+        "tied": null
+      },
+      "after": {
+        "winning_option": 2,
+        "tied": false
+      },
+      "filled": true
+    },
+    {
+      "on_chain_id": "39",
+      "id": "38a3c43c-1e3b-47c9-8688-20e6e64ec495",
+      "before": {
+        "winning_option": null,
+        "tied": null
+      },
+      "after": {
+        "winning_option": 0,
+        "tied": false
+      },
+      "filled": true
+    }
+  ],
+  "all_targets_filled": true,
+  "expected_changes": [
+    {
+      "id": "onchain-5",
+      "on_chain_id": "5",
+      "field": "winning_option",
+      "before": null,
+      "after": 0,
+      "compared": true
+    },
+    {
+      "id": "onchain-5",
+      "on_chain_id": "5",
+      "field": "tied",
+      "before": null,
+      "after": true,
+      "compared": true
+    },
+    {
+      "id": "onchain-6",
+      "on_chain_id": "6",
+      "field": "winning_option",
+      "before": null,
+      "after": 0,
+      "compared": true
+    },
+    {
+      "id": "onchain-6",
+      "on_chain_id": "6",
+      "field": "tied",
+      "before": null,
+      "after": true,
+      "compared": true
+    },
+    {
+      "id": "onchain-7",
+      "on_chain_id": "7",
+      "field": "winning_option",
+      "before": null,
+      "after": 0,
+      "compared": true
+    },
+    {
+      "id": "onchain-7",
+      "on_chain_id": "7",
+      "field": "tied",
+      "before": null,
+      "after": false,
+      "compared": true
+    },
+    {
+      "id": "onchain-14",
+      "on_chain_id": "14",
+      "field": "winning_option",
+      "before": null,
+      "after": 0,
+      "compared": true
+    },
+    {
+      "id": "onchain-14",
+      "on_chain_id": "14",
+      "field": "tied",
+      "before": null,
+      "after": true,
+      "compared": true
+    },
+    {
+      "id": "onchain-23",
+      "on_chain_id": "23",
+      "field": "winning_option",
+      "before": null,
+      "after": 2,
+      "compared": true
+    },
+    {
+      "id": "onchain-23",
+      "on_chain_id": "23",
+      "field": "tied",
+      "before": null,
+      "after": false,
+      "compared": true
+    },
+    {
+      "id": "38a3c43c-1e3b-47c9-8688-20e6e64ec495",
+      "on_chain_id": "39",
+      "field": "winning_option",
+      "before": null,
+      "after": 0,
+      "compared": true
+    },
+    {
+      "id": "38a3c43c-1e3b-47c9-8688-20e6e64ec495",
+      "on_chain_id": "39",
+      "field": "tied",
+      "before": null,
+      "after": false,
+      "compared": true
+    }
+  ],
+  "unexpected_compared_changes": [
+    {
+      "id": "onchain-5",
+      "on_chain_id": "5",
+      "field": "finalized_at",
+      "before": "2026-10-09T05:52:34.402Z",
+      "after": "2026-07-17T10:02:51.000Z",
+      "compared": true
+    },
+    {
+      "id": "onchain-6",
+      "on_chain_id": "6",
+      "field": "finalized_at",
+      "before": "2026-10-09T05:52:34.392Z",
+      "after": "2026-07-17T10:02:07.000Z",
+      "compared": true
+    },
+    {
+      "id": "onchain-7",
+      "on_chain_id": "7",
+      "field": "finalized_at",
+      "before": "2026-10-09T05:52:29.809Z",
+      "after": "2026-07-16T06:36:04.000Z",
+      "compared": true
+    },
+    {
+      "id": "onchain-14",
+      "on_chain_id": "14",
+      "field": "finalized_at",
+      "before": "2026-10-09T05:56:12.827Z",
+      "after": "2026-10-03T16:25:07.000Z",
+      "compared": true
+    },
+    {
+      "id": "onchain-23",
+      "on_chain_id": "23",
+      "field": "finalized_at",
+      "before": "2026-10-09T05:56:25.039Z",
+      "after": "2026-10-07T14:23:50.000Z",
+      "compared": true
+    },
+    {
+      "id": "38a3c43c-1e3b-47c9-8688-20e6e64ec495",
+      "on_chain_id": "39",
+      "field": "finalized_at",
+      "before": "2026-11-08T08:46:14.634Z",
+      "after": "2026-11-08T08:46:01.000Z",
+      "compared": true
+    }
+  ],
+  "other_changes": [
+    {
+      "id": "onchain-2",
+      "on_chain_id": "2",
+      "field": "cancelled_at",
+      "before": "2026-10-09T05:52:34.413Z",
+      "after": "2026-11-28T12:14:57.279Z",
+      "compared": false
+    },
+    {
+      "id": "onchain-2",
+      "on_chain_id": "2",
+      "field": "updated_at",
+      "before": "2026-10-09T05:52:34.413Z",
+      "after": "2026-11-28T12:14:57.279Z",
+      "compared": false
+    },
+    {
+      "id": "onchain-5",
+      "on_chain_id": "5",
+      "field": "updated_at",
+      "before": "2026-10-09T05:52:34.402Z",
+      "after": "2026-07-17T10:02:51.000Z",
+      "compared": false
+    },
+    {
+      "id": "onchain-6",
+      "on_chain_id": "6",
+      "field": "updated_at",
+      "before": "2026-10-09T05:52:34.392Z",
+      "after": "2026-07-17T10:02:07.000Z",
+      "compared": false
+    },
+    {
+      "id": "onchain-7",
+      "on_chain_id": "7",
+      "field": "updated_at",
+      "before": "2026-10-09T05:52:29.809Z",
+      "after": "2026-07-16T06:36:04.000Z",
+      "compared": false
+    },
+    {
+      "id": "onchain-14",
+      "on_chain_id": "14",
+      "field": "updated_at",
+      "before": "2026-10-09T05:56:12.827Z",
+      "after": "2026-10-03T16:25:07.000Z",
+      "compared": false
+    },
+    {
+      "id": "onchain-23",
+      "on_chain_id": "23",
+      "field": "updated_at",
+      "before": "2026-10-09T05:56:25.039Z",
+      "after": "2026-10-07T14:23:50.000Z",
+      "compared": false
+    },
+    {
+      "id": "38a3c43c-1e3b-47c9-8688-20e6e64ec495",
+      "on_chain_id": "39",
+      "field": "updated_at",
+      "before": "2026-11-08T08:46:14.634Z",
+      "after": "2026-11-08T08:46:01.000Z",
+      "compared": false
+    }
+  ]
+}

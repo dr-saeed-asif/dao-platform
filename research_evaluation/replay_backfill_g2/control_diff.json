@@ -1,0 +1,90 @@
+{
+  "before_file": "before_snapshot.json",
+  "after_file": "pre_replay_snapshot.json",
+  "proposals_before": 40,
+  "proposals_after": 40,
+  "targets": [
+    {
+      "on_chain_id": "5",
+      "id": "onchain-5",
+      "before": {
+        "winning_option": null,
+        "tied": null
+      },
+      "after": {
+        "winning_option": null,
+        "tied": null
+      },
+      "filled": false
+    },
+    {
+      "on_chain_id": "6",
+      "id": "onchain-6",
+      "before": {
+        "winning_option": null,
+        "tied": null
+      },
+      "after": {
+        "winning_option": null,
+        "tied": null
+      },
+      "filled": false
+    },
+    {
+      "on_chain_id": "7",
+      "id": "onchain-7",
+      "before": {
+        "winning_option": null,
+        "tied": null
+      },
+      "after": {
+        "winning_option": null,
+        "tied": null
+      },
+      "filled": false
+    },
+    {
+      "on_chain_id": "14",
+      "id": "onchain-14",
+      "before": {
+        "winning_option": null,
+        "tied": null
+      },
+      "after": {
+        "winning_option": null,
+        "tied": null
+      },
+      "filled": false
+    },
+    {
+      "on_chain_id": "23",
+      "id": "onchain-23",
+      "before": {
+        "winning_option": null,
+        "tied": null
+      },
+      "after": {
+        "winning_option": null,
+        "tied": null
+      },
+      "filled": false
+    },
+    {
+      "on_chain_id": "39",
+      "id": "38a3c43c-1e3b-47c9-8688-20e6e64ec495",
+      "before": {
+        "winning_option": null,
+        "tied": null
+      },
+      "after": {
+        "winning_option": null,
+        "tied": null
+      },
+      "filled": false
+    }
+  ],
+  "all_targets_filled": false,
+  "expected_changes": [],
+  "unexpected_compared_changes": [],
+  "other_changes": []
+}
