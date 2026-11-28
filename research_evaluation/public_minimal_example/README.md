@@ -13,9 +13,12 @@ Nothing here needs the CyberChain RPC endpoint, a database, a language model or 
 
 ```
 npm ci
+npm run build:packages
 npm run build --workspace=api
 node research_evaluation/public_minimal_example/run_verifier_fixtures.cjs
 ```
+
+`REPRODUCE.md` gives the full step-by-step procedure, the expected output and the measured time for each step.
 
 - **Fixture:** the compiled verifier is run on the frozen in-memory fixture from the unit tests (`apps/api/src/ai/__tests__/blockchain-verification.spec.ts`), one synthetic proposal with its ProposalCreated event.
 - **Fault cases:** each of the 16 cases changes exactly one aspect of the RPC or SQL view (stale node, wrong chain, missing or duplicate logs, timeouts, reorganisation and so on).
