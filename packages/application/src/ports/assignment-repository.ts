@@ -7,6 +7,7 @@ export interface ProposalAssignmentRecord {
 
 export interface AssignmentRepository {
   addMany(records: readonly ProposalAssignmentRecord[]): Promise<void>;
-  remove(proposalId: string, walletAddress: string): Promise<void>;
+  /** removedAt defaults to the current time; replays pass the event's block time. */
+  remove(proposalId: string, walletAddress: string, removedAt?: Date): Promise<void>;
   list(proposalId: string): Promise<readonly ProposalAssignmentRecord[]>;
 }

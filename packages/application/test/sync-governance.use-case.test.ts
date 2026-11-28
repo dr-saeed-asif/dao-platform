@@ -65,6 +65,10 @@ function createSubject(persistenceError?: Error, scenario?: {
   const hashOf = (block: bigint) => `0x${block.toString(16).padStart(64, "0")}`;
   let recordedTransactions = 0;
   const finalizations: unknown[][] = [];
+  const statusUpdates: unknown[][] = [];
+  const assignmentsAdded: unknown[] = [];
+  const assignmentsRemoved: unknown[][] = [];
+  const votesUpserted: { confirmedAt: Date }[] = [];
 
   const proposals: ProposalRepository = {
     async findById() { return null; },
@@ -80,7 +84,7 @@ function createSubject(persistenceError?: Error, scenario?: {
       calls.push("reconcile");
       if (draft) proposalsByChainId.set(onChainId, draft);
     },
-    async updateStatus() {},
+    async updateStatus(...args) { statusUpdates.push(args); },
     async recordFinalization(...args) { finalizations.push(args); },
   };
   const governanceEvents: GovernanceEventRepository = {
@@ -99,10 +103,14 @@ function createSubject(persistenceError?: Error, scenario?: {
   };
   const subject = new SyncGovernanceUseCase(
     proposals,
-    { async addMany() {}, async remove() {}, async list() { return []; } },
+    {
+      async addMany(records) { assignmentsAdded.push(...records); },
+      async remove(...args) { assignmentsRemoved.push(args); },
+      async list() { return []; },
+    },
     {
       async findByProposalAndVoter() { return null; },
-      async upsert() {},
+      async upsert(vote) { votesUpserted.push(vote); },
       async list() { return []; },
     },
     {
@@ -146,6 +154,10 @@ function createSubject(persistenceError?: Error, scenario?: {
     calls,
     saved,
     finalizations,
+    statusUpdates,
+    assignmentsAdded,
+    assignmentsRemoved,
+    votesUpserted,
     checkpoint: () => checkpoint,
     checkpointHash: () => checkpointHash,
     hashReads,
@@ -322,4 +334,44 @@ it("full replay backfills winner and tie for a proposal finalized before recordF
   await fixture.subject.execute(true);
   assert.equal(fixture.finalizations.length, before + 1);
   assert.deepEqual(fixture.finalizations.at(-1), ["onchain-7", 0, false, "0", new Date(1785542400000)]);
+});
+
+// D29a: every event-derived time comes from the event's block, not from the replay clock.
+const member = `0x${"88".repeat(20)}`;
+const eventAt = (seconds: string, extra: Record<string, unknown>) =>
+  ({ ...proposalCreated, blockNumber: "100", blockTimestamp: seconds, ...extra }) as unknown as GovernanceChainEvent;
+const assigned = eventAt("1785542500", { evidenceId: "assign", eventName: "MemberAssigned", kind: "MEMBER_ASSIGNED", onChainProposalId: "7", memberAddress: member, logIndex: 1 });
+const unassigned = eventAt("1785542600", { evidenceId: "unassign", eventName: "MemberUnassigned", kind: "MEMBER_UNASSIGNED", onChainProposalId: "7", memberAddress: member, logIndex: 2 });
+const voted = eventAt("1785542700", { evidenceId: "vote", eventName: "VoteCast", kind: "VOTE_CAST", onChainProposalId: "7", voterAddress: member, optionIndex: 1, logIndex: 3 });
+const cancelled = eventAt("1785542800", { evidenceId: "cancel", eventName: "ProposalCancelled", kind: "PROPOSAL_CANCELLED", onChainProposalId: "7", logIndex: 4 });
+
+it("takes assignment, unassignment, vote and cancellation times from each event's block, not the replay clock", async () => {
+  const fixture = createSubject(undefined, { latest: 100n, range: 1n, read: async () => [proposalCreated, assigned, unassigned, voted, cancelled] });
+  const replayStarted = Date.now();
+  await fixture.subject.execute(true);
+  assert.deepEqual(fixture.assignmentsAdded.map((r) => (r as { assignedAt: Date }).assignedAt), [new Date(1785542500000)]);
+  assert.deepEqual(fixture.assignmentsRemoved, [["onchain-7", member, new Date(1785542600000)]]);
+  assert.deepEqual(fixture.votesUpserted.map((v) => v.confirmedAt), [new Date(1785542700000)]);
+  assert.deepEqual(fixture.statusUpdates, [["onchain-7", "CANCELLED", new Date(1785542800000)]]);
+  for (const at of [...fixture.statusUpdates.map((u) => u[2] as Date), ...fixture.votesUpserted.map((v) => v.confirmedAt)])
+    assert.ok(at.getTime() < replayStarted, "no event time may come from the replay clock");
+});
+
+it("a second full replay reproduces the same cancellation time", async () => {
+  const fixture = createSubject(undefined, { latest: 100n, range: 1n, read: async () => [proposalCreated, cancelled] });
+  await fixture.subject.execute(true);
+  await new Promise((r) => setTimeout(r, 5));
+  await fixture.subject.execute(true);
+  assert.equal(fixture.statusUpdates.length, 2);
+  assert.deepEqual(fixture.statusUpdates[0], fixture.statusUpdates[1]);
+});
+
+it("rejects an event with an invalid block timestamp without advancing the checkpoint", async () => {
+  for (const bad of ["", "abc", "1.5", "-1"]) {
+    const fixture = createSubject(undefined, { latest: 101n, range: 1n,
+      read: async (start) => start === 100n ? [proposalCreated] : [{ ...cancelled, blockNumber: "101", blockTimestamp: bad } as GovernanceChainEvent] });
+    await assert.rejects(fixture.subject.execute(true), /Invalid governance event block timestamp/, `blockTimestamp ${JSON.stringify(bad)}`);
+    assert.equal(fixture.checkpoint(), 100n);
+    assert.deepEqual(fixture.statusUpdates, []);
+  }
 });

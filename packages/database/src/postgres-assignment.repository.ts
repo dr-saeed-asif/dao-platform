@@ -49,8 +49,8 @@ export class PostgresAssignmentRepository implements AssignmentRepository {
       .execute();
   }
 
-  async remove(proposalId: string, walletAddress: string): Promise<void> {
-    const now = new Date();
+  async remove(proposalId: string, walletAddress: string, removedAt?: Date): Promise<void> {
+    const now = removedAt ?? new Date();
     await this.database.executor
       .updateTable("proposal_assignments")
       .set({

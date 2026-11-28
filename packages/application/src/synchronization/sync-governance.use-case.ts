@@ -136,22 +136,24 @@ export class SyncGovernanceUseCase {
 
     const proposal = await this.proposals.findByOnChainId(event.onChainProposalId);
     if (!proposal) return;
-    const now = new Date();
+    // Event-derived times come from the event's block, never from the indexing clock, so a
+    // full replay reproduces the same timestamps instead of stamping the replay time (D29a).
+    const occurredAt = event.kind === "PROPOSAL_FINALIZED" ? null : blockTime(event.blockTimestamp);
     await this.transactionManager.runInTransaction(async () => {
       if (event.kind === "MEMBER_ASSIGNED") {
-        await this.assignments.addMany([{ proposalId: proposal.id, walletAddress: event.memberAddress, transactionHash: event.transactionHash, assignedAt: now }]);
+        await this.assignments.addMany([{ proposalId: proposal.id, walletAddress: event.memberAddress, transactionHash: event.transactionHash, assignedAt: occurredAt! }]);
         await this.record(event, proposal.id, "ASSIGN_MEMBERS", event.memberAddress);
         counts.assignments += 1;
       } else if (event.kind === "MEMBER_UNASSIGNED") {
-        await this.assignments.remove(proposal.id, event.memberAddress);
+        await this.assignments.remove(proposal.id, event.memberAddress, occurredAt!);
         await this.record(event, proposal.id, "UNASSIGN_MEMBER", event.memberAddress);
         counts.unassignments += 1;
       } else if (event.kind === "VOTE_CAST") {
-        await this.votes.upsert({ proposalId: proposal.id, onChainProposalId: event.onChainProposalId, voterAddress: event.voterAddress, optionIndex: event.optionIndex, transactionHash: event.transactionHash, blockNumber: event.blockNumber, blockHash: event.blockHash, gasUsed: event.gasUsed, confirmedAt: now });
+        await this.votes.upsert({ proposalId: proposal.id, onChainProposalId: event.onChainProposalId, voterAddress: event.voterAddress, optionIndex: event.optionIndex, transactionHash: event.transactionHash, blockNumber: event.blockNumber, blockHash: event.blockHash, gasUsed: event.gasUsed, confirmedAt: occurredAt! });
         await this.record(event, proposal.id, "CAST_VOTE", event.voterAddress);
         counts.votes += 1;
       } else if (event.kind === "PROPOSAL_CANCELLED") {
-        await this.proposals.updateStatus(proposal.id, ProposalStatus.Cancelled, now);
+        await this.proposals.updateStatus(proposal.id, ProposalStatus.Cancelled, occurredAt!);
         await this.record(event, proposal.id, "CANCEL_PROPOSAL", proposal.creatorAddress.value);
         counts.cancellations += 1;
       } else if (event.kind === "PROPOSAL_FINALIZED") {
@@ -179,6 +181,12 @@ export class SyncGovernanceUseCase {
   }
 }
 
+/** Block time of an event: lossless decimal Unix seconds, else the event is rejected. */
+function blockTime(seconds: string): Date {
+  const at = typeof seconds === "string" && /^\d+$/.test(seconds) ? new Date(Number(seconds) * 1000) : new Date(NaN);
+  if (!Number.isFinite(at.getTime())) throw new Error("Invalid governance event block timestamp.");
+  return at;
+}
 function decodeMetadata(uri: string): Record<string, unknown> {
   const prefix = "data:application/json;base64,";
   if (!uri.startsWith(prefix)) return {};
