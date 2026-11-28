@@ -66,3 +66,24 @@ Run: `run_20261127T081005Z_depth12/` (2026-11-27 08:10–08:22 UTC). Same unmodi
 | `run_*/verifier_reports.json` | Full verifier reports (URLs stripped) |
 | `run_*/summary.json` | Outcome, pin-source, checkpoint and scan counts |
 | `run_*/RUN_MANIFEST.json` | Commit and file hashes, invocation, SHA-256 of the RPC URL (the URL itself is not recorded), output hashes |
+| `scan_anchors_d28/<chain>_<contract>_<on-chain id>/<block>.json` | D28 scan anchors written by runs 5 and 6: the chain-side logs of one proposal, validated through `<block>`, with that block's hash. The files are append-only and never overwritten. |
+
+## Session 2 runs (F4, D28), 2026-11-28, finality depth 12
+
+| Run | Scan mode | Verified | Unverified | Mismatched | Partial scans | Wall time |
+|---|---|---:|---:|---:|---:|---:|
+| `run_20261128T082140Z_depth12` (run 4) | full (default) | 23 | 16 | 1 | 12 | 706 s |
+| `run_20261128T083329Z_depth12` (run 5) | incremental, no anchors yet | 23 | 16 | 1 | 12 | 695 s |
+| `run_20261128T084506Z_depth12` (run 6) | incremental, 39 anchors used | 32 | 7 | 1 | 0 | 50 s |
+
+- **Invocation:**
+  - Run 4: `node research_evaluation/live_verifier_v1/run_live_verifier.cjs 12`.
+  - Runs 5 and 6: the same command with `VERIFIER_SCAN_MODE=incremental VERIFIER_SCAN_ANCHOR_DIR=research_evaluation/live_verifier_v1/scan_anchors_d28`.
+- **Verifier:** the source hash in all three manifests equals the committed D28 file. Run 4 started before the commit, so its manifest lists the file as uncommitted.
+- **Runner:** run 4's runner hash is the same file with LF line endings; the committed copy uses CRLF.
+- **Still not verified in run 6:**
+  - 6 finalized proposals with NULL `winning_option`/`tied` in SQL (on-chain 5, 6, 7, 14, 23, 39).
+  - The draft.
+  - The proposal 32 mismatch.
+  - Causes per proposal: `../paper_v2_results/tables/live_verifier_not_verified_causes.csv`.
+- **Trust caveat:** in incremental mode, events up to an anchor come from an earlier run against the same single RPC provider. The anchor's block hash is re-read and must still be canonical, and the file's integrity is checked. It is not an independent second read.

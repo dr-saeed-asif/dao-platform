@@ -1,0 +1,43 @@
+{
+  "purpose": "D5 live run of the unmodified verifier on all proposals with a finality depth",
+  "verifier": {
+    "repository_head": "8f02b53509e054a1b0d5fe836d986d71ca8a2bab",
+    "last_commit_touching_verifier": "e12644a0c7fd6b4005483e6e8b4d96615a22db51",
+    "source_uncommitted_changes": [
+      "M apps/api/src/ai/__tests__/blockchain-verification.spec.ts",
+      " M apps/api/src/ai/blockchain-verification.service.ts"
+    ],
+    "source_sha256": "faea722713315212b5a63caa3fb8f1b8b90aaf84ce476deba1d7e7c05a86bbe4",
+    "source_sha256_at_commit": "bf6cd9abfd2aebb5fd2c7af53e8d98026328630b7545c66759c9bcf793ac5610",
+    "compiled_sha256": "3bbe98b5c0026208b798aa4ceff2c01a83fed2043f55c5c0bf8a6fad959bb3cf",
+    "captured": "at start, before any verification",
+    "tag_paper_v2": "6e2fc12304df530225bbd67a5f0ccf79db24a56c",
+    "compiled_from": "nest build of the source before this run (dist/ is git-ignored)"
+  },
+  "invocation": {
+    "runner": "research_evaluation/live_verifier_v1/run_live_verifier.cjs",
+    "runner_sha256": "ca3e29b2fde10b358bf5497562fb708bb1c25d97808aea50422fb5a93d2b06d9",
+    "call": "BlockchainVerificationService.verify(proposal_id) with no dao scope, no rpc override and no injected SQL snapshot",
+    "database": "Postgres from .env POSTGRES_URL with default_transaction_read_only=on; the verifier opens its own REPEATABLE READ transaction",
+    "rpc": "CYBERCHAIN_RPC_URL from .env (URL not recorded)",
+    "rpc_url_sha256": "620b21105cbb90a021c34878420f293e237544c3fabd5f20b1bca40491484a69",
+    "chain_id": "1212",
+    "contract": "0x51b43885899bd0301c2beea89addc9d876145d21",
+    "finality_depth": 12,
+    "scan_mode": "full",
+    "scan_anchor_dir": null,
+    "node": "v22.14.0",
+    "hardware": {
+      "os": "Windows_NT 10.0.26300",
+      "cpu": "Intel(R) Core(TM) Ultra 7 155U",
+      "logical_cores": 14,
+      "ram_total_gib": 31.51,
+      "note": "Verifier is network/RPC bound; GPU not used"
+    }
+  },
+  "outputs_sha256": {
+    "verifier_results.csv": "2e92d8015837a88cd697c2eb023b26f44d7957f04c7ed2f21242d1fe49cad4bc",
+    "verifier_reports.json": "7cd3489b5bca8d3bf93165abc5b1c987d4b4feefcb029b32e02ffcd537dacbd9",
+    "summary.json": "d29219ecda3df06716d1de7baae63b5f49b580726378f312a15a0274c746d967"
+  }
+}

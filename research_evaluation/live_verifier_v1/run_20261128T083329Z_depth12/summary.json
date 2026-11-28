@@ -1,0 +1,39 @@
+{
+  "started_utc": "2026-11-28T08:33:29.622Z",
+  "finished_utc": "2026-11-28T08:45:04.595Z",
+  "proposals_n": 40,
+  "finality_depth": 12,
+  "outcome_counts": {
+    "unverified": 16,
+    "verified": 23,
+    "mismatched": 1
+  },
+  "pin_source_counts": {
+    "indexer_checkpoint": 38,
+    "": 1,
+    "finalized_head": 1
+  },
+  "checkpoint_status_counts": {
+    "current": 39,
+    "": 1
+  },
+  "event_scan_status_counts": {
+    "partial": 12,
+    "complete": 27,
+    "": 1
+  },
+  "scan_mode": "incremental",
+  "anchor_status_counts": {
+    "none": 39,
+    "": 1
+  },
+  "staleness_blocks": {
+    "min": 12,
+    "max": 25
+  },
+  "distinct_pinned_blocks": 24,
+  "head_range": [
+    21065460,
+    21065764
+  ]
+}
