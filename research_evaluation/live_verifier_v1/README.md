@@ -87,3 +87,27 @@ Run: `run_20261127T081005Z_depth12/` (2026-11-27 08:10–08:22 UTC). Same unmodi
   - The proposal 32 mismatch.
   - Causes per proposal: `../paper_v2_results/tables/live_verifier_not_verified_causes.csv`.
 - **Trust caveat:** in incremental mode, events up to an anchor come from an earlier run against the same single RPC provider. The anchor's block hash is re-read and must still be canonical, and the file's integrity is checked. It is not an independent second read.
+
+## Session 3 runs (G3), 2026-11-28, finality depth 12, after the data corrections
+
+These runs started after the G1 correction of proposal 32 (11:56 UTC, `../repair_p32/`) and the G2 governance replay that backfilled winner/tie (finished 12:30 UTC, `../replay_backfill_g2/`).
+
+| Run | Scan mode | Verified | Unverified | Mismatched | Partial scans | Wall time |
+|---|---|---:|---:|---:|---:|---:|
+| `run_20261128T123033Z_depth12` (run 7, G3 a) | full (default) | 27 | 13 | 0 | 12 | 680 s |
+| `run_20261128T124217Z_depth12` (run 8, G3 b, seed) | incremental, new anchor folder, no anchors yet | 27 | 13 | 0 | 12 | 679 s |
+| `run_20261128T125350Z_depth12` (run 9, G3 b, resume) | incremental, 39 anchors used | **39** | **1** | 0 | 0 | 50 s |
+
+- **Invocation:**
+  - Run 7: `node research_evaluation/live_verifier_v1/run_live_verifier.cjs 12`.
+  - Runs 8 and 9: the same with `VERIFIER_SCAN_MODE=incremental VERIFIER_SCAN_ANCHOR_DIR=research_evaluation/live_verifier_v1/scan_anchors_g3`.
+  - Logs: `f4_logs/g3_incremental_seed.log` and `f4_logs/g3_incremental_resume.log`.
+- **Fresh anchors:** `scan_anchors_g3/` was empty before run 8. Run 8 wrote 39 anchors and run 9 used all 39. Incremental mode writes anchors; full mode does not.
+- **Verifier:** all three manifests give source SHA-256 `faea7227…`, equal to the committed file at `574e8d0`, with no uncommitted changes. The compiled SHA-256 is `3bbe98b5…`.
+- **Not verified:**
+  - Run 7 (full): 12 partial event scans (on-chain 1–12, each reaching the 5,000,000-block page budget) and the draft.
+  - Run 9 (incremental): only the draft. All 39 published proposals are verified.
+  - Causes per proposal: `../paper_v2_results/tables/live_verifier_not_verified_causes.csv`.
+- **Pin source:** in run 7, two proposals (on-chain 12 and 13) report `finalized_head` instead of `indexer_checkpoint`. In both, the checkpoint was `current` with lag 0, at the same height as the finalized head.
+- **T7 overlap:** none. The T7 slots at 12:00 and 13:00 ran 12:01–12:12 and from 13:00; runs 7–9 ran 12:30–12:54.
+- **Trust caveat:** as in session 2. Incremental history up to an anchor comes from run 8, 11 minutes earlier, against the same single RPC provider.
