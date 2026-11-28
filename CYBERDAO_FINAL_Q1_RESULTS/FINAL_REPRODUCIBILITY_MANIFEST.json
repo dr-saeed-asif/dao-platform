@@ -2192,5 +2192,25 @@
     },
     "previous_releases": "release_commits (paper-v2) and release_commits_v3 (paper-v3) are unchanged; both tags were not moved",
     "meaning": "Committed and tagged source for session 2 (F1 D28 incremental scan, F4 live runs 4-6, F5 T7 snapshot, F9 reproduction guide and lockfile fix, F10, F11). Not pushed; see research_evaluation/PENDING_HUMAN.md."
+  },
+  "release_commits_v5": {
+    "tag": "paper-v5",
+    "recorded_utc": "2026-11-28T13:20:10.183326+00:00",
+    "dao": {
+      "repository": "dao-platform",
+      "branch": "fix/c2-production-auth-guards",
+      "content_commit": "41d0d18582bbe2885cd7eadf32900e3c67cf034f",
+      "tag_points_to": "the commit that adds this release_commits_v5 block and research_evaluation/SESSION_REPORT_3.md; its parent is content_commit"
+    },
+    "ai": {
+      "repository": "api-ai-server",
+      "branch": "feature/ai-backend-development",
+      "commit": "1c26e54f758b70819a652c7bbaa08b7c8c60be79",
+      "tag_commit": "1c26e54f758b70819a652c7bbaa08b7c8c60be79",
+      "tag_points_to": "commit (unchanged since paper-v3)"
+    },
+    "previous_releases": "release_commits (paper-v2), release_commits_v3 (paper-v3) and release_commits_v4 (paper-v4) are unchanged; none of those tags was moved",
+    "data_changes": "Session 3 changed the dev database, with approval: G1 set proposal_assignments row 196 to assigned=false (research_evaluation/repair_p32/), and G2 ran the full governance replay that backfilled winner/tie (research_evaluation/replay_backfill_g2/). Live runs before 2026-11-28T11:56Z describe the uncorrected data.",
+    "meaning": "Committed and tagged source for session 3 (G1 proposal 32 correction, G2 winner/tie backfill, G3 live runs 7-9, G4 case file, G5 H1 accuracy code, G6 writer pack, G7 T7 snapshot, contract-test fix). Not pushed; see research_evaluation/PENDING_HUMAN.md."
   }
 }
