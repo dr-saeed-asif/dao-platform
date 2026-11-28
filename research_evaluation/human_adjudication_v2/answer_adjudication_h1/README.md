@@ -51,3 +51,25 @@ Regenerate with `python build_sample.py`. The output is deterministic apart from
 3. Only after both submissions are sealed, add `--key coordinator_only/SAMPLE_KEY.csv` to break the primary label down by model and condition. That is the unblinding step.
 
 The script has been tested on dummy labels only (`python -m unittest test_kappa -v`, 10 tests). No real ratings exist yet.
+
+## Human accuracy, after the third reviewer (G5)
+
+`accuracy.py` turns the two sealed rater files plus the third reviewer's resolutions into human accuracy (`whole_answer_correct`) per model and condition. It reuses `kappa.py`'s submission checks.
+
+```
+python accuracy.py --rater-1 submissions/rater_1.csv --rater-2 submissions/rater_2.csv \
+  --resolutions submissions/resolutions.csv --key coordinator_only/SAMPLE_KEY.csv \
+  --excluded coordinator_only/EXCLUDED_EMPTY_ANSWERS.csv --out submissions/accuracy-01
+```
+
+- **Resolutions file:** columns `item_id, field, resolved_label, reviewer_id, resolved_utc`, with one row per disagreement on `whole_answer_correct` or `reference_correct`. A one-sided label (only one rater filled it) also needs a resolution. Labels use the same allowed sets as the rater files.
+- **Final label:** the agreed label, else the resolution. If neither rater labelled the item, it is missing.
+- **Rejected (exit 2, nothing written):** an unresolved disagreement; a resolution for an agreed item; an unknown item or field; a bad label; a duplicate; a reviewer who is one of the raters.
+- **Counting:** only `yes` is correct; `no` and `uncertain` are not.
+- **Two denominators, each with a Wilson 95% interval:**
+  - (a) items with a final label;
+  - (b) the planned denominator, 56 per cell (sample items + the 22 excluded empty answers), with excluded and missing items counted as not correct.
+- **`reference_correct`:** its rate is reported over rated items.
+- **Output:** `accuracy.json`, `ACCURACY.md`, `final_labels.csv`.
+
+Tested on dummy labels only (`python -m unittest test_accuracy -v`, 7 tests). No ratings or resolutions exist yet.
