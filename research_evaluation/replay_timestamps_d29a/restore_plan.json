@@ -1,0 +1,18 @@
+{
+  "generated_utc": "2026-11-28T14:20:54.677Z",
+  "source": "research_evaluation/experiment_1_m4/run-01/sql_evidence.local.json",
+  "source_sha256": "19d18e79d266c39a478bd5767ae1eedec5f80fd2dc49b27165c7a9a1ad4d89be",
+  "replay_window_utc": [
+    "2026-11-28T12:14:31.000Z",
+    "2026-11-28T12:30:03.000Z"
+  ],
+  "rows_current": 111,
+  "rows_in_capture": 111,
+  "restore_n": 110,
+  "skipped": [
+    {
+      "id": "196",
+      "reason": "effective_from not in the replay window"
+    }
+  ]
+}

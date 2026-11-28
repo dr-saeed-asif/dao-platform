@@ -1,0 +1,219 @@
+{
+  "inspected_utc": "2026-11-28T14:19:53.372Z",
+  "replay_window_utc": [
+    "2026-11-28T12:14:31Z",
+    "2026-11-28T12:30:03Z"
+  ],
+  "proposal2": [
+    {
+      "id": "onchain-2",
+      "on_chain_id": "2",
+      "status": "CANCELLED",
+      "cancelled_at": "2026-11-28T12:14:57.279Z",
+      "updated_at": "2026-11-28T12:14:57.279Z"
+    }
+  ],
+  "cancelEvent": [
+    {
+      "event_name": "ProposalCancelled",
+      "transaction_hash": "0x890b58d3fbc5ae853093c82a03e36785d484943a9d5982ed92a24a15dcdf0276",
+      "block_number": "15588261",
+      "block_timestamp": "2026-07-17T10:03:19.000Z",
+      "canonical": true
+    }
+  ],
+  "assignment_totals": {
+    "all_rows": 111,
+    "rows_in_replay_window": 110,
+    "updated_in_replay_window": 110
+  },
+  "assignmentsInWindow": [
+    {
+      "on_chain_id": "1",
+      "rows": 1,
+      "active": 1,
+      "min_effective_from": "2026-11-28T12:14:31.729Z",
+      "max_effective_from": "2026-11-28T12:14:31.729Z"
+    },
+    {
+      "on_chain_id": "2",
+      "rows": 1,
+      "active": 0,
+      "min_effective_from": "2026-11-28T12:14:32.224Z",
+      "max_effective_from": "2026-11-28T12:14:32.224Z"
+    },
+    {
+      "on_chain_id": "4",
+      "rows": 1,
+      "active": 0,
+      "min_effective_from": "2026-11-28T12:14:39.460Z",
+      "max_effective_from": "2026-11-28T12:14:39.460Z"
+    },
+    {
+      "on_chain_id": "5",
+      "rows": 1,
+      "active": 1,
+      "min_effective_from": "2026-11-28T12:14:40.016Z",
+      "max_effective_from": "2026-11-28T12:14:40.016Z"
+    },
+    {
+      "on_chain_id": "6",
+      "rows": 2,
+      "active": 2,
+      "min_effective_from": "2026-11-28T12:14:40.384Z",
+      "max_effective_from": "2026-11-28T12:14:40.397Z"
+    },
+    {
+      "on_chain_id": "7",
+      "rows": 1,
+      "active": 1,
+      "min_effective_from": "2026-11-28T12:14:41.604Z",
+      "max_effective_from": "2026-11-28T12:14:41.604Z"
+    },
+    {
+      "on_chain_id": "8",
+      "rows": 1,
+      "active": 1,
+      "min_effective_from": "2026-11-28T12:14:48.705Z",
+      "max_effective_from": "2026-11-28T12:14:48.705Z"
+    },
+    {
+      "on_chain_id": "9",
+      "rows": 1,
+      "active": 1,
+      "min_effective_from": "2026-11-28T12:14:49.277Z",
+      "max_effective_from": "2026-11-28T12:14:49.277Z"
+    },
+    {
+      "on_chain_id": "10",
+      "rows": 1,
+      "active": 1,
+      "min_effective_from": "2026-11-28T12:14:57.223Z",
+      "max_effective_from": "2026-11-28T12:14:57.223Z"
+    },
+    {
+      "on_chain_id": "11",
+      "rows": 1,
+      "active": 1,
+      "min_effective_from": "2026-11-28T12:14:57.859Z",
+      "max_effective_from": "2026-11-28T12:14:57.859Z"
+    },
+    {
+      "on_chain_id": "12",
+      "rows": 2,
+      "active": 2,
+      "min_effective_from": "2026-11-28T12:15:26.369Z",
+      "max_effective_from": "2026-11-28T12:15:26.381Z"
+    },
+    {
+      "on_chain_id": "23",
+      "rows": 3,
+      "active": 3,
+      "min_effective_from": "2026-11-28T12:24:11.793Z",
+      "max_effective_from": "2026-11-28T12:24:11.813Z"
+    },
+    {
+      "on_chain_id": "25",
+      "rows": 3,
+      "active": 3,
+      "min_effective_from": "2026-11-28T12:24:30.897Z",
+      "max_effective_from": "2026-11-28T12:24:30.918Z"
+    },
+    {
+      "on_chain_id": "26",
+      "rows": 2,
+      "active": 2,
+      "min_effective_from": "2026-11-28T12:24:31.908Z",
+      "max_effective_from": "2026-11-28T12:24:31.920Z"
+    },
+    {
+      "on_chain_id": "27",
+      "rows": 3,
+      "active": 3,
+      "min_effective_from": "2026-11-28T12:24:32.799Z",
+      "max_effective_from": "2026-11-28T12:24:32.824Z"
+    },
+    {
+      "on_chain_id": "29",
+      "rows": 3,
+      "active": 3,
+      "min_effective_from": "2026-11-28T12:24:44.060Z",
+      "max_effective_from": "2026-11-28T12:24:44.083Z"
+    },
+    {
+      "on_chain_id": "30",
+      "rows": 9,
+      "active": 9,
+      "min_effective_from": "2026-11-28T12:24:44.119Z",
+      "max_effective_from": "2026-11-28T12:24:44.210Z"
+    },
+    {
+      "on_chain_id": "31",
+      "rows": 9,
+      "active": 9,
+      "min_effective_from": "2026-11-28T12:25:14.132Z",
+      "max_effective_from": "2026-11-28T12:25:14.209Z"
+    },
+    {
+      "on_chain_id": "32",
+      "rows": 9,
+      "active": 9,
+      "min_effective_from": "2026-11-28T12:25:49.568Z",
+      "max_effective_from": "2026-11-28T12:25:49.657Z"
+    },
+    {
+      "on_chain_id": "33",
+      "rows": 4,
+      "active": 4,
+      "min_effective_from": "2026-11-28T12:25:50.489Z",
+      "max_effective_from": "2026-11-28T12:25:50.519Z"
+    },
+    {
+      "on_chain_id": "34",
+      "rows": 10,
+      "active": 10,
+      "min_effective_from": "2026-11-28T12:25:56.031Z",
+      "max_effective_from": "2026-11-28T12:25:56.133Z"
+    },
+    {
+      "on_chain_id": "35",
+      "rows": 3,
+      "active": 3,
+      "min_effective_from": "2026-11-28T12:26:02.910Z",
+      "max_effective_from": "2026-11-28T12:26:02.935Z"
+    },
+    {
+      "on_chain_id": "36",
+      "rows": 9,
+      "active": 9,
+      "min_effective_from": "2026-11-28T12:26:09.673Z",
+      "max_effective_from": "2026-11-28T12:26:09.781Z"
+    },
+    {
+      "on_chain_id": "37",
+      "rows": 10,
+      "active": 10,
+      "min_effective_from": "2026-11-28T12:26:31.375Z",
+      "max_effective_from": "2026-11-28T12:26:31.479Z"
+    },
+    {
+      "on_chain_id": "38",
+      "rows": 10,
+      "active": 10,
+      "min_effective_from": "2026-11-28T12:26:40.888Z",
+      "max_effective_from": "2026-11-28T12:26:40.984Z"
+    },
+    {
+      "on_chain_id": "39",
+      "rows": 10,
+      "active": 10,
+      "min_effective_from": "2026-11-28T12:26:42.123Z",
+      "max_effective_from": "2026-11-28T12:26:42.229Z"
+    }
+  ],
+  "votes_created_in_window": 0,
+  "chain_transactions_in_window": {
+    "created": 0,
+    "updated": 0
+  }
+}
