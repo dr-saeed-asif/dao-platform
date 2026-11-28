@@ -71,3 +71,29 @@ test('classify flags reverted and unresolved rows', () => {
   assert.deepStrictEqual(r.reverted_active_rows, []);
   assert.deepStrictEqual(r.unresolved_rows.map((x) => x.id), ['3', '4']);
 });
+
+// H2 (D29b): transaction record 406
+const tx406 = require('./tx406.cjs');
+test('tx406 statement marks only row 406 as REVERTED, conditioned on id, hash and current values', () => {
+  const s = tx406.buildStatement();
+  assert.match(s.text, /^UPDATE chain_transactions SET receipt_status = 'REVERTED', updated_at = now\(\) WHERE id = \$1 AND transaction_hash = \$2/);
+  for (const c of ['proposal_id = $3', 'receipt_status = $4', 'operation = $5', 'block_number = $6', 'gas_used = $7']) assert.ok(s.text.includes(c), c);
+  assert.deepStrictEqual(s.values, ['406', '0xd5110675bec8f4a3d11597a7ab480250e352961de346fc63a67b6661f3d09957',
+    'd79ac7ba-c040-4e5e-9ee5-ebdbfa1d5a21', 'CONFIRMED', 'ASSIGN_MEMBERS', '19347983', '27210']);
+  assert.ok(!/proposal_assignments/.test(s.text));
+});
+for (const [n, outcome, calls] of [[1, 'committed', ['BEGIN', 'UPDATE', 'COMMIT']], [0, 'rolled_back', ['BEGIN', 'UPDATE', 'ROLLBACK']], [2, 'rolled_back', ['BEGIN', 'UPDATE', 'ROLLBACK']]]) {
+  test(`tx406: ${n} changed rows -> ${outcome}`, async () => {
+    const c = fakeClient(n);
+    const r = await tx406.apply(c);
+    assert.strictEqual(r.outcome, outcome);
+    assert.strictEqual(r.row_count, n);
+    assert.deepStrictEqual(c.calls, calls);
+  });
+}
+test('tx406: an error (e.g. a check constraint) rolls back', async () => {
+  const c = fakeClient(1, { throwOnUpdate: true });
+  const r = await tx406.apply(c);
+  assert.strictEqual(r.outcome, 'rolled_back');
+  assert.deepStrictEqual(c.calls, ['BEGIN', 'UPDATE', 'ROLLBACK']);
+});

@@ -1,0 +1,19 @@
+{
+  "started_utc": "2026-11-28T14:22:31.296Z",
+  "finished_utc": "2026-11-28T14:22:31.330Z",
+  "statement": {
+    "text": "UPDATE chain_transactions SET receipt_status = 'REVERTED', updated_at = now() WHERE id = $1 AND transaction_hash = $2 AND proposal_id = $3 AND receipt_status = $4 AND operation = $5 AND block_number = $6 AND gas_used = $7 RETURNING id, transaction_hash, proposal_id, receipt_status, operation, block_number, gas_used, updated_at",
+    "values": [
+      "406",
+      "0xd5110675bec8f4a3d11597a7ab480250e352961de346fc63a67b6661f3d09957",
+      "d79ac7ba-c040-4e5e-9ee5-ebdbfa1d5a21",
+      "CONFIRMED",
+      "ASSIGN_MEMBERS",
+      "19347983",
+      "27210"
+    ]
+  },
+  "row_count": null,
+  "outcome": "rolled_back",
+  "reason": "permission denied for table chain_transactions"
+}

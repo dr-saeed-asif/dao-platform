@@ -1,0 +1,13 @@
+{
+  "checked_utc": "2026-11-28T14:23:05.827Z",
+  "role": "<api role from .env; name not recorded>",
+  "chain_transactions_table_privileges": [
+    "DELETE",
+    "INSERT",
+    "SELECT"
+  ],
+  "chain_transactions_update_columns": [],
+  "table_update": false,
+  "receipt_status_update": false,
+  "assignments_update": true
+}

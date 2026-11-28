@@ -74,3 +74,20 @@ UPDATE proposal_assignments SET assigned = false, updated_at = now()
 - **G3 runs:** these ran after both G1 and the G2 replay, and **none** had a mismatched proposal. The full scan gave 27 verified and 13 unverified: 12 partial scans and the draft. The incremental resume gave 39 of 39 published proposals verified, with only the draft unverified (`paper_v2_results/tables/live_verifier_runs_comparison.csv`).
 
 **Not verified:** reading with a second, independent RPC provider. Every check here used the single configured endpoint.
+
+## 5. Transaction record 406 (session 4, H2): approved, **not applied**
+
+- **Approval:** `TX_406_CORRECTION (mark transaction record 406 as failed, matching its receipt): yes`, session-4 brief.
+- **Script:** `tx406.cjs`. Tests in `test_repair.cjs`: 11/11, 5 of them for this step.
+- **Before:** row 406 has `receipt_status = CONFIRMED`; the on-chain receipt has status `0x0`, 0 logs. The schema allows `PENDING`, `CONFIRMED`, `REVERTED` and `UNKNOWN` (`chain_transactions_receipt_status_ck`), so "failed" is `REVERTED` (`tx406/before_state.json`). The verifier reports proposal 32 as **verified** at pin 21,074,742 (`tx406/before_verifier_report.json`).
+- **Statement**, one transaction, which commits only if exactly 1 row changes (`tx406/correction_result.json`):
+
+  ```
+  UPDATE chain_transactions SET receipt_status = 'REVERTED', updated_at = now()
+   WHERE id = '406' AND transaction_hash = '0xd5110675bec8f4a3d11597a7ab480250e352961de346fc63a67b6661f3d09957'
+     AND proposal_id = 'd79ac7ba-c040-4e5e-9ee5-ebdbfa1d5a21' AND receipt_status = 'CONFIRMED'
+     AND operation = 'ASSIGN_MEMBERS' AND block_number = '19347983' AND gas_used = '27210'
+  ```
+
+- **Result:** **rolled back**, 2026-11-28 14:22:31 UTC: `permission denied for table chain_transactions`. The API's database role has `SELECT`, `INSERT` and `DELETE` on the table but no `UPDATE`, not even on `receipt_status` (`tx406/privileges.json`, read-only check). The agent may not change DB permissions, so this step needs a DBA (`../PENDING_HUMAN.md` item 7).
+- **After:** row 406 is unchanged (`tx406/after_state.json`). The unmodified verifier still reports proposal 32 as **verified**, at pin 21,074,755 (`tx406/after_verifier_report.json`). This column is not compared by the verifier, so applying the update later cannot change that result.
