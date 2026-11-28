@@ -1,26 +1,13 @@
 # Actions that need a human
 
-This list replaces the paper-v3 version. It is ordered by priority, P1 first. Each item gives the task ID, what is needed and why, and the exact next step.
+This list replaces the session-2 version. It is ordered by priority, P1 first. Each item gives the task ID, what is needed and why, and the exact next step.
 
-**Nothing listed here was done by the agent.** Session 2 (2026-11-28) is described in `SESSION_REPORT_2.md`.
+**Nothing listed here was done by the agent.** Session 3 (2026-11-28, G1–G7) is described in `SESSION_REPORT_3.md`.
 
-## P0: fill in the approvals
-
-### 0. Approvals were left blank
-
-**Why:** In the session-2 brief, every approval still read `yes/no`, the template text:
-- `PROPOSAL_32_TARGETED_CORRECTION`
-- `GOVERNANCE_REPLAY_BACKFILL`
-- `ANSWERS_TABLE_GRANT_APPLIED_BY_DBA`
-- `PUSH_ALLOWED`
-- `CORPUS_V2_PDFS_IN_INCOMING`
-- `CORPUS_V2_QUESTIONS_FROZEN_BY_HUMANS`
-- `H1_RATINGS_RETURNED`
-- `H1_THIRD_REVIEWER_RESOLUTIONS_PRESENT`
-
-Under the brief's rule that anything not "yes" means no, the agent skipped F2, F3, F6, F7 and F8 and did not push.
-
-**Next step:** Set each approval to exactly `yes` or `no` and rerun the agent for the approved tasks. Each task is ready to run once approved; items 7–14 give the exact steps.
+**Done in session 3, so removed from this list:**
+- the old item 0 (the approvals were filled in);
+- item 7, the proposal 32 correction (G1, `repair_p32/CASE.md`);
+- item 8, the winner/tie replay (G2, `replay_backfill_g2/README.md`).
 
 ## P1: do first (security, time-sensitive, or blocks publication)
 
@@ -45,22 +32,22 @@ See `research_evaluation/credentials_audit_t1/CREDENTIALS_AUDIT.md`.
 1. Run `\du` to find the role named in `api-ai-server/.env`.
 2. Run `ALTER ROLE <role> NOLOGIN;` or `ALTER ROLE <role> PASSWORD '<new>';`.
 
-### 3. [FINAL] Push both repositories and the paper-v3 and paper-v4 tags
+### 3. [FINAL] Push both repositories and the paper-v3, paper-v4 and paper-v5 tags
 
-**Why:** `PUSH_ALLOWED` was not `yes`. Everything is committed and tagged locally; `paper-v2` and `paper-v3` were not moved.
+**Why:** `PUSH_ALLOWED: no` in the session-3 brief. Everything is committed and tagged locally; `paper-v2`, `paper-v3` and `paper-v4` were not moved.
 
-**Visibility check:** the brief says dao-platform is private until the ratings return. The paper-v3 session recorded it as public. The agent could not check this in session 2 because `gh` is not installed: **not verified**. Confirm the visibility on GitHub before pushing. The H1 unblinding key can be regenerated from this repository, so raters must not see it (item 5).
+**Visibility check:** the brief says dao-platform is private until the ratings return. The paper-v3 session recorded it as public. The agent could not check this in sessions 2 or 3 because `gh` is not installed: **not verified**. Confirm the visibility on GitHub before pushing. The H1 unblinding key can be regenerated from this repository, so raters must not see it (item 5).
 
 **Next step:**
 
 ```
 cd E:\DAO\cyber-chain-work\dao-platform
 git push origin fix/c2-production-auth-guards
-git push origin paper-v3 paper-v4
+git push origin paper-v3 paper-v4 paper-v5
 
 cd E:\DAO\cyber-chain-work\api-ai-server1\api-ai-server
 git push origin feature/ai-backend-development
-git push origin paper-v3 paper-v4
+git push origin paper-v3 paper-v4 paper-v5
 ```
 
 ### 4. [T7] Keep the host awake for the 7-day hourly verifier, then summarise it
@@ -73,7 +60,7 @@ git push origin paper-v3 paper-v4
 3. When it ends, take a new snapshot: `python research_evaluation/live_verifier_repeated_t7/summarize.py --out research_evaluation/live_verifier_repeated_t7/snapshots/summary_<UTC stamp>`.
 4. Rebuild the pack: `python research_evaluation/paper_v2_results/build_pack.py`.
 
-The session-2 snapshot covers runs up to 2026-11-28 (see `SESSION_REPORT_2.md`, F5).
+The session-3 snapshot is in `snapshots/` (see `SESSION_REPORT_3.md`, G7). T7 runs from the 12:00 UTC slot on 2026-11-28 come after the G1 correction, and from the 13:00 slot also after the G2 replay. When the series is analysed, report the runs before and after the corrections separately.
 
 ### 5. [T2/H1] Send the H1 rating packages to two independent raters
 
@@ -91,48 +78,35 @@ The session-2 snapshot covers runs up to 2026-11-28 (see `SESSION_REPORT_2.md`, 
 
 **Why:**
 - **The change:** D28 is implemented and tested (`VERIFIER_SCAN_MODE=incremental`, `VERIFIER_SCAN_ANCHOR_DIR`). The full scan stays the default, so the API and the T7 hourly runs still scan from the creation block.
-- **Live result:** in the session-2 live runs (`paper_v2_results/tables/live_verifier_runs_comparison.csv`), the full-scan run gave 23 verified, 16 unverified and 1 mismatched, with 12 partial scans. The incremental seed run gave the same result and wrote anchors. The incremental resume run 12 minutes later gave 32 verified, 7 unverified and 1 mismatched, with 0 partial scans, in 50 s instead of about 12 min. The 7 remaining unverified are the 6 NULL winner/tie proposals (item 8) and the draft.
+- **Live result, session 3:** after the G1 correction and the G2 replay, the full-scan run gave 27 verified, 13 unverified and 0 mismatched; the 13 are 12 partial scans and the draft. The incremental resume run, from anchors written 11 minutes earlier, gave **39 of 39 published proposals verified**, with only the draft unverified, in 50 s instead of about 11 min (`paper_v2_results/tables/live_verifier_runs_comparison.csv`).
+- **So:** in full mode, 12 long-history proposals can never verify, because of the 5,000,000-block page budget.
 - **Trust model:** event history up to an anchor is taken from an earlier run. Before use, the anchor's block hash is re-checked as canonical, and the anchor file's integrity is checked.
 
 **Next step:** Decide whether production should use incremental mode, and where its anchor folder lives. It must be durable, writable only by the API, and backed up. If yes, set both variables in `.env` (outside git) and restart the API.
 
 Keep T7 on full mode until its 7-day window ends, so the series stays comparable.
 
-### 7. [F2/T4] Repair proposal 32's phantom assignment
+### 7. [G1 follow-up] Decide about `chain_transactions` row 406
 
-**Why:**
-- **The row:** `proposal_assignments.id = 196` comes from a **reverted** transaction (`0xd5110675…`, receipt status `0x0`), which the pre-fix C1 bug stored as `CONFIRMED`.
-- **Effect:** it is the only live mismatch. It is still there in the session-2 runs.
-- **Evidence:** `research_evaluation/proposal32_repair_t4/`.
+**Why:** G1 changed only the approved row: `proposal_assignments.id = 196` is now `assigned = false`. The matching `chain_transactions.id = 406` (transaction `0xd5110675…`, reverted on chain) still says `receipt_status = CONFIRMED`. The verifier does not compare this column, so no verification result depends on it. It is still a wrong record of what happened on chain. Evidence: `repair_p32/CASE.md`, section 3.
 
-**Next step:** Set `PROPOSAL_32_TARGETED_CORRECTION=yes` and the agent will run F2:
-1. Save the before-state into a new folder.
-2. Run the single-row correction in one transaction, with the transaction-hash condition.
-3. Save the after-state.
-4. Run and save the all-rows reverted-transaction check.
-
-Alternatively, a DB admin can apply option (a) by hand. Check the allowed `receipt_status` values first:
+**Next step:** Decide whether to correct it. If yes, approve a single-row update. Check the allowed `receipt_status` values in the schema first:
 
 ```
 BEGIN;
-UPDATE proposal_assignments SET assigned = false, updated_at = now()
-  WHERE id = 196 AND transaction_hash = '0xd5110675bec8f4a3d11597a7ab480250e352961de346fc63a67b6661f3d09957';
-UPDATE chain_transactions SET receipt_status = 'REVERTED', updated_at = now() WHERE id = 406;
-COMMIT;
+UPDATE chain_transactions SET receipt_status = 'REVERTED', updated_at = now()
+ WHERE id = 406 AND transaction_hash = '0xd5110675bec8f4a3d11597a7ab480250e352961de346fc63a67b6661f3d09957'
+   AND receipt_status = 'CONFIRMED';
+COMMIT;   -- only if exactly 1 row changed
 ```
 
-Then run `node research_evaluation/proposal32_repair_t4/verify_one.cjs d79ac7ba-c040-4e5e-9ee5-ebdbfa1d5a21 <new folder>/verifier_report.json`.
+### 8. [G2 follow-up] Accept or correct the replay's side effects on timestamps
 
-### 8. [F3/T5] Approve the governance replay that backfills winner/tie
+**Why:** The approved replay changed two things besides winner/tie (`replay_backfill_g2/README.md`):
+- **`finalized_at` and `updated_at` on the six targets:** changed from the time of first local indexing to the on-chain block time. This is arguably more correct; the verifier checks only that `finalized_at` is set.
+- **Proposal 2's `cancelled_at` and `updated_at`:** now the replay time, 2026-11-28 12:14:57 UTC, instead of 2026-10-09 05:52. The sync use case applies `ProposalCancelled` with the current time, so any future replay will reset this column again.
 
-**Why:** On-chain proposals 5, 6, 7, 14, 23 and 39 have NULL `winning_option` and `tied` in SQL, because they were finalized before commit `e0a35f6`. Of the 16 unverified proposals, 6 are explained by this: 3 by this alone, and 3 together with a partial scan.
-
-**Next step:** Set `GOVERNANCE_REPLAY_BACKFILL=yes`. This means the dev API, non-production, `DEV_AUTH_BYPASS_ENABLED=true`. The agent will then:
-1. Run `POST /proposals/sync/governance {"full":true}`.
-2. Confirm the six proposals have winner and tie filled.
-3. Rerun the live verifier.
-
-The replay does not fix proposal 32 (item 7).
+**Next step:** Decide whether that is acceptable. If not, a code change (use the event's block timestamp for cancellations, as finalization already does) and a test are needed, then another replay.
 
 ### 9. [D8] Provide a second, independent CyberChain RPC endpoint
 
@@ -181,11 +155,14 @@ Then set `ANSWERS_TABLE_GRANT_APPLIED_BY_DBA=yes`.
 
 ### 13. [F8/H1] Third-reviewer resolutions
 
-**Why:** Human accuracy per model and condition needs resolved labels for the items the two raters disagree on.
+**Why:** Human accuracy per model and condition needs resolved labels wherever the two raters disagree, including items only one rater labelled.
 
-**Next step:** After item 5, give `disagreements.csv` to a third reviewer and agree the format of their resolutions file: item_id, the field, and the resolved label. Then set `H1_THIRD_REVIEWER_RESOLUTIONS_PRESENT=yes`.
+**Next step:** After item 5:
+1. Give `disagreements.csv` to a third reviewer.
+2. Have them return `submissions/resolutions.csv` with the columns `item_id, field, resolved_label, reviewer_id, resolved_utc`: one row per disagreement on `whole_answer_correct` or `reference_correct`, using the rater files' label sets.
+3. Set `H1_THIRD_REVIEWER_RESOLUTIONS_PRESENT=yes`.
 
-`kappa.py` today computes agreement only. Its `--key` input is the unblinding key, not a resolutions file. Human accuracy per model and condition is not implemented yet; the agent adds it, with tests, when resolutions exist. It will report the two denominators the brief asks for: rated items, and the full planned denominator with the excluded empty answers counted as wrong.
+The agent then runs `accuracy.py` (G5; tested on dummy labels only) into a new folder. It reports accuracy over rated items and over the full planned denominator, where excluded empty answers count as wrong, each with Wilson 95% intervals, plus `reference_correct` rates. The command is in `human_adjudication_v2/answer_adjudication_h1/README.md`.
 
 ## P3: decisions and follow-ups
 
@@ -205,7 +182,7 @@ Then set `ANSWERS_TABLE_GRANT_APPLIED_BY_DBA=yes`.
 
 **Why:** The agent reproduced it twice from clean clones on this machine, which is not a third person.
 
-**Next step:** Give them `research_evaluation/public_minimal_example/REPRODUCE.md` and the `paper-v4` tag, and record their outcome. Linux and macOS are not verified.
+**Next step:** Give them `research_evaluation/public_minimal_example/REPRODUCE.md` and the `paper-v5` tag, and record their outcome. Linux and macOS are not verified.
 
 ### 17. [T3] Prevent host sleep and console stalls during timing runs
 
