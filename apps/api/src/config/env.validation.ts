@@ -46,6 +46,14 @@ export const envValidationSchema = Joi.object({
   // than VERIFIER_MAX_PROVIDER_LAG_BLOCKS or disagrees on the pinned block hash.
   CYBERCHAIN_REFERENCE_RPC_URL: Joi.string().uri({ scheme: ['http', 'https'] }).optional(),
   VERIFIER_MAX_PROVIDER_LAG_BLOCKS: Joi.number().integer().min(0).default(3),
+  // D28: 'incremental' resumes each proposal's event scan after the newest stored anchor
+  // (validated logs through a block whose hash is re-checked); 'full' scans from creation.
+  VERIFIER_SCAN_MODE: Joi.string().valid('full', 'incremental').default('full'),
+  VERIFIER_SCAN_ANCHOR_DIR: Joi.string().when('VERIFIER_SCAN_MODE', {
+    is: 'incremental',
+    then: Joi.required(),
+    otherwise: Joi.optional(),
+  }),
   DAO_ADMIN_ADDRESS: Joi.string().required(),
   SIGN_MODE: Joi.string().valid('ec-dsa', 'ml-dsa').required(),
   ECDSA_PRIVATE_KEY: Joi.string().required(),

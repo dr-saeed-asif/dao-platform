@@ -69,3 +69,23 @@ describe('environment validation: production safety (C2)', () => {
     expect(error?.message).not.toContain('replace-with-a-long-development-secret');
   });
 });
+
+describe('environment validation: verifier scan mode (D28)', () => {
+  it('defaults to the full scan', () => {
+    const { error, value } = validate(baseEnv());
+    expect(error).toBeUndefined();
+    expect(value.VERIFIER_SCAN_MODE).toBe('full');
+  });
+
+  it('requires an anchor folder for the incremental scan', () => {
+    expect(validate(baseEnv({ VERIFIER_SCAN_MODE: 'incremental' })).error).toBeDefined();
+    expect(
+      validate(baseEnv({ VERIFIER_SCAN_MODE: 'incremental', VERIFIER_SCAN_ANCHOR_DIR: '/var/lib/anchors' }))
+        .error,
+    ).toBeUndefined();
+  });
+
+  it('rejects an unknown scan mode', () => {
+    expect(validate(baseEnv({ VERIFIER_SCAN_MODE: 'fast' })).error).toBeDefined();
+  });
+});

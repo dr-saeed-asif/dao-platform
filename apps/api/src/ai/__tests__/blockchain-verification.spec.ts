@@ -949,7 +949,8 @@ describe('Provider freshness against a reference RPC (D8)', () => {
 
   it('tolerates lag within the configured threshold', async () => {
     const { service } = referenced(
-      async (method) => (method === 'eth_blockNumber' ? '0x6e' : honest(method)),
+      async (method) =>
+        method === 'eth_blockNumber' ? '0x6e' : honest(method),
       { VERIFIER_MAX_PROVIDER_LAG_BLOCKS: '10' },
     );
     expect((await service.verify('p')).provider_freshness?.status).toBe(
@@ -967,7 +968,8 @@ describe('Provider freshness against a reference RPC (D8)', () => {
     ],
     [
       'chain_mismatch',
-      async (method: string) => (method === 'eth_chainId' ? '0x1' : honest(method)),
+      async (method: string) =>
+        method === 'eth_chainId' ? '0x1' : honest(method),
     ],
     [
       'unavailable',
@@ -980,5 +982,217 @@ describe('Provider freshness against a reference RPC (D8)', () => {
     const result = await service.verify('p');
     expect(result.provider_freshness?.status).toBe(status);
     expect(result.status).toBe('unverified');
+  });
+});
+
+describe('Incremental event scan from a stored anchor (D28)', () => {
+  const fs = require('node:fs') as typeof import('node:fs');
+  const os = require('node:os') as typeof import('node:os');
+  const path = require('node:path') as typeof import('node:path');
+  const hashAt = (n: bigint | number) =>
+    '0x' + BigInt(n).toString(16).padStart(64, '0');
+  let dir: string;
+  beforeEach(() => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'anchors-'));
+  });
+  afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+  function run(
+    target: number,
+    mode?: 'full' | 'incremental',
+    opts: { canonical?: (n: bigint) => string; reorg?: boolean } = {},
+  ) {
+    const cfg = new ConfigService({
+      CYBERCHAIN_CHAIN_ID: '1212',
+      GOVERNANCE_CONTRACT_ADDRESS: contract,
+      GOVERNANCE_DEPLOYMENT_BLOCK: '1',
+      ...(mode ? { VERIFIER_SCAN_MODE: mode } : {}),
+      ...(mode === 'incremental' ? { VERIFIER_SCAN_ANCHOR_DIR: dir } : {}),
+    });
+    const f = fixture(
+      {},
+      true,
+      {
+        processed_block_number: String(target),
+        processed_block_hash: hashAt(target),
+      },
+      cfg,
+    );
+    const original = f.rpc.getMockImplementation()!;
+    let pinReads = 0;
+    f.rpc.mockImplementation(async (...args: any[]) => {
+      const [method, params] = args;
+      if (method === 'eth_blockNumber') return '0x' + target.toString(16);
+      if (method === 'eth_getBlockByNumber') {
+        const n = BigInt(params[0]);
+        if (n === BigInt(target) && opts.reorg && ++pinReads > 1)
+          return { hash: hashAt(999), number: params[0], timestamp: '0xbb8' };
+        return {
+          hash: (opts.canonical ?? hashAt)(n),
+          number: params[0],
+          timestamp: '0xbb8',
+        };
+      }
+      if (method === 'eth_getLogs') {
+        const start = BigInt(params[0].fromBlock);
+        const end = BigInt(params[0].toBlock);
+        return start <= 1n && 1n <= end ? original(...args) : [];
+      }
+      return original(...args);
+    });
+    const logStarts = () =>
+      f.rpc.mock.calls
+        .filter((c) => c[0] === 'eth_getLogs')
+        .map((c) => Number(BigInt((c[1] as any[])[0].fromBlock)));
+    return { ...f, logStarts, verify: () => f.service.verify('p') };
+  }
+  const folder = () => path.join(dir, '1212_' + contract + '_28');
+  const anchorFiles = () =>
+    fs.existsSync(folder()) ? fs.readdirSync(folder()).sort() : [];
+
+  it('keeps the full scan as the default and records mode and start block', async () => {
+    const { verify, logStarts } = run(3000);
+    const result = await verify();
+    expect(result.status).toBe('verified');
+    expect(result.event_scan).toMatchObject({
+      scan_mode: 'full',
+      scan_start_block: '1',
+      from_block: '1',
+      status: 'complete',
+    });
+    expect(result.event_scan?.anchor).toBeUndefined();
+    expect(result.event_scan?.anchor_written).toBeUndefined();
+    expect(Math.min(...logStarts())).toBe(1);
+    expect(anchorFiles()).toEqual([]);
+  });
+
+  it('runs a full scan when no anchor exists and then writes one at the pin', async () => {
+    const result = await run(3000, 'incremental').verify();
+    expect(result.status).toBe('verified');
+    expect(result.event_scan).toMatchObject({
+      scan_mode: 'incremental',
+      scan_start_block: '1',
+      anchor: { status: 'none' },
+      anchor_written: { block: '3000', block_hash: hashAt(3000) },
+    });
+    expect(anchorFiles()).toEqual(['00000000000000003000.json']);
+  });
+
+  it('resumes after a stored anchor, scanning only newer blocks, with the same outcome', async () => {
+    await run(3000, 'incremental').verify();
+    const second = run(5500, 'incremental');
+    const result = await second.verify();
+    expect(result.status).toBe('verified');
+    expect(result.events).toHaveLength(1);
+    expect(result.events[0]).toMatchObject({ name: 'ProposalCreated' });
+    expect(result.event_scan).toMatchObject({
+      scan_mode: 'incremental',
+      from_block: '1',
+      scan_start_block: '3001',
+      completed_ranges: 3,
+      scanned_through: '5500',
+      anchor: { status: 'used', block: '3000', events_n: 1 },
+      anchor_written: { block: '5500' },
+    });
+    expect(Math.min(...second.logStarts())).toBe(3001);
+    const full = await run(5500, 'full').verify();
+    expect(full.status).toBe(result.status);
+    expect(full.comparisons.map((c) => [c.field, c.status])).toEqual(
+      result.comparisons.map((c) => [c.field, c.status]),
+    );
+  });
+
+  it('completes a history longer than the 5,000,000-block budget over two runs', async () => {
+    const first = await run(5_000_500, 'incremental').verify();
+    expect(first.status).toBe('unverified');
+    expect(first.event_scan).toMatchObject({
+      status: 'partial',
+      scanned_through: '5000000',
+      anchor_written: { block: '5000000' },
+    });
+    const second = await run(5_000_500, 'incremental').verify();
+    expect(second.status).toBe('verified');
+    expect(second.event_scan).toMatchObject({
+      status: 'complete',
+      scan_start_block: '5000001',
+      completed_ranges: 1,
+      anchor: { status: 'used', block: '5000000' },
+    });
+  });
+
+  it('rejects a tampered anchor and falls back to the full scan', async () => {
+    await run(3000, 'incremental').verify();
+    const file = path.join(folder(), anchorFiles()[0]);
+    const anchor = JSON.parse(fs.readFileSync(file, 'utf8'));
+    anchor.logs = [];
+    fs.writeFileSync(file, JSON.stringify(anchor));
+    const second = run(5500, 'incremental');
+    const result = await second.verify();
+    expect(result.event_scan?.anchor?.status).toBe('rejected');
+    expect(result.event_scan?.scan_start_block).toBe('1');
+    expect(Math.min(...second.logStarts())).toBe(1);
+    expect(result.status).toBe('verified');
+  });
+
+  it('rejects an anchor whose block hash is no longer canonical', async () => {
+    await run(3000, 'incremental').verify();
+    const result = await run(5500, 'incremental', {
+      canonical: (n) => (n === 3000n ? hashAt(7) : hashAt(n)),
+    }).verify();
+    expect(result.event_scan?.anchor).toMatchObject({
+      status: 'rejected',
+      reason: expect.stringContaining('no longer canonical'),
+    });
+    expect(result.event_scan?.scan_start_block).toBe('1');
+  });
+
+  it('writes no anchor when the pinned block changes during verification', async () => {
+    const result = await run(3000, 'incremental', { reorg: true }).verify();
+    expect(result.status).toBe('unverified');
+    expect(result.event_scan?.anchor_written).toBeUndefined();
+    expect(anchorFiles()).toEqual([]);
+  });
+
+  it('writes no anchor when a log page fails', async () => {
+    const r = run(3000, 'incremental');
+    const original = r.rpc.getMockImplementation()!;
+    r.rpc.mockImplementation(async (...args: any[]) => {
+      if (args[0] === 'eth_getLogs' && BigInt(args[1][0].fromBlock) === 1001n)
+        throw new Error('timeout');
+      return original(...args);
+    });
+    const result = await r.verify();
+    expect(result.status).toBe('unavailable');
+    expect(anchorFiles()).toEqual([]);
+  });
+
+  it('never overwrites an existing anchor', async () => {
+    await run(3000, 'incremental').verify();
+    const file = path.join(folder(), anchorFiles()[0]);
+    const before = fs.readFileSync(file, 'utf8');
+    const again = await run(3000, 'incremental').verify();
+    expect(again.event_scan?.anchor?.status).toBe('used');
+    expect(again.event_scan?.anchor_written).toBeUndefined();
+    expect(fs.readFileSync(file, 'utf8')).toBe(before);
+  });
+
+  it('rejects an unknown scan mode and incremental mode without an anchor folder', async () => {
+    const bad = (extra: Record<string, string>) =>
+      fixture(
+        {},
+        true,
+        undefined,
+        new ConfigService({
+          CYBERCHAIN_CHAIN_ID: '1212',
+          GOVERNANCE_CONTRACT_ADDRESS: contract,
+          ...extra,
+        }),
+      ).service.verify('p');
+    await expect(bad({ VERIFIER_SCAN_MODE: 'fast' })).rejects.toThrow(
+      'VERIFIER_SCAN_MODE',
+    );
+    await expect(bad({ VERIFIER_SCAN_MODE: 'incremental' })).rejects.toThrow(
+      'VERIFIER_SCAN_ANCHOR_DIR',
+    );
   });
 });

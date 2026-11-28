@@ -23,14 +23,20 @@ const { BlockchainVerificationService } = require(compiled);
 
 const depth = process.argv[2] ?? '12';
 if (!/^(0|[1-9][0-9]*)$/.test(depth)) throw Error('finality depth must be a non-negative integer');
-const env = { ...dotenv.parse(fs.readFileSync(path.join(root, '.env'))), VERIFIER_FINALITY_DEPTH: depth };
+// D28: scan mode comes from the caller's environment only (default 'full', as before).
+const scanMode = process.env.VERIFIER_SCAN_MODE || 'full';
+const anchorDir = process.env.VERIFIER_SCAN_ANCHOR_DIR ? path.resolve(process.env.VERIFIER_SCAN_ANCHOR_DIR) : undefined;
+const env = { ...dotenv.parse(fs.readFileSync(path.join(root, '.env'))), VERIFIER_FINALITY_DEPTH: depth,
+  VERIFIER_SCAN_MODE: scanMode, ...(anchorDir ? { VERIFIER_SCAN_ANCHOR_DIR: anchorDir } : {}) };
 const sha = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8' }).trim();
 
 const FIELDS = ['proposal_id', 'dao_id', 'on_chain_id', 'db_status', 'status', 'pin_source', 'finality_depth',
   'head_block_number', 'pinned_block_number', 'block_hash', 'staleness_blocks', 'indexer_checkpoint_status',
   'checkpoint_lag_blocks', 'event_scan_status', 'events_n', 'transactions_n', 'mismatched_fields',
-  'unverified_fields_n', 'errors', 'observed_at', 'duration_ms'];
+  'unverified_fields_n', 'errors', 'observed_at', 'duration_ms',
+  // D28 columns, appended so earlier column positions are unchanged.
+  'scan_mode', 'scan_from_block', 'scan_start_block', 'scanned_through', 'anchor_status', 'anchor_block', 'anchor_written_block'];
 const cell = (v) => {
   const s = v == null ? '' : String(v);
   return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
@@ -87,6 +93,10 @@ async function main() {
         unverified_fields_n: comparisons.filter((c) => c.status === 'unverified').length,
         errors: failure ?? (r.errors ?? []).join(' | '), observed_at: r.observed_at,
         duration_ms: r.duration_ms == null ? '' : Math.round(r.duration_ms),
+        scan_mode: r.event_scan?.scan_mode, scan_from_block: r.event_scan?.from_block,
+        scan_start_block: r.event_scan?.scan_start_block, scanned_through: r.event_scan?.scanned_through,
+        anchor_status: r.event_scan?.anchor?.status, anchor_block: r.event_scan?.anchor?.block,
+        anchor_written_block: r.event_scan?.anchor_written?.block,
       });
       reports.push(clean(report ?? { proposal_id: p.id, exception: failure }));
       console.log(`${i + 1}/${proposals.length} ${p.id} ${rows.at(-1).status} pin=${r.block_number ?? '-'} stale=${r.staleness_blocks ?? '-'}`);
@@ -103,6 +113,7 @@ async function main() {
     started_utc: started, finished_utc: new Date().toISOString(), proposals_n: rows.length,
     finality_depth: Number(depth), outcome_counts: count('status'), pin_source_counts: count('pin_source'),
     checkpoint_status_counts: count('indexer_checkpoint_status'), event_scan_status_counts: count('event_scan_status'),
+    scan_mode: scanMode, anchor_status_counts: count('anchor_status'),
     staleness_blocks: stale.length ? { min: Math.min(...stale), max: Math.max(...stale) } : null,
     distinct_pinned_blocks: new Set(rows.map((r) => r.pinned_block_number).filter(Boolean)).size,
     head_range: [Math.min(...rows.map((r) => Number(r.head_block_number)).filter(Number.isFinite)),
@@ -120,6 +131,7 @@ async function main() {
       database: 'Postgres from .env POSTGRES_URL with default_transaction_read_only=on; the verifier opens its own REPEATABLE READ transaction',
       rpc: 'CYBERCHAIN_RPC_URL from .env (URL not recorded)', rpc_url_sha256: crypto.createHash('sha256').update(env.CYBERCHAIN_RPC_URL).digest('hex'),
       chain_id: env.CYBERCHAIN_CHAIN_ID, contract: env.GOVERNANCE_CONTRACT_ADDRESS, finality_depth: Number(depth),
+      scan_mode: scanMode, scan_anchor_dir: anchorDir ? path.relative(root, anchorDir) : null,
       node: process.version,
       hardware: { os: `${os.type()} ${os.release()}`, cpu: os.cpus()[0]?.model?.trim() ?? null, logical_cores: os.cpus().length,
         ram_total_gib: Math.round(os.totalmem() / 2 ** 30 * 100) / 100, note: 'Verifier is network/RPC bound; GPU not used' },

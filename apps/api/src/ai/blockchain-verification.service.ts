@@ -6,6 +6,9 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { createHash } from 'node:crypto';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { Interface, toBeHex, zeroPadValue, type JsonFragment } from 'ethers';
 import { Web3RPCClient } from '@cyberchain/smart-contract-wrapper';
 import {
@@ -72,6 +75,12 @@ export interface VerificationReport {
     next_block?: string;
     status: 'complete' | 'partial' | 'unavailable';
     reason?: string;
+    /** 'full' scans from the creation block; 'incremental' resumes after a stored anchor (D28). */
+    scan_mode?: ScanMode;
+    /** First block requested from the RPC in this run. */
+    scan_start_block?: string;
+    anchor?: AnchorInfo;
+    anchor_written?: { block: string; block_hash: string } | { error: string };
   };
   /** Chain head observed when the pin was chosen. */
   head_block_number?: string;
@@ -109,6 +118,47 @@ export interface ProviderFreshness {
   max_lag_blocks?: number;
   pinned_hash_matches?: boolean;
 }
+export type ScanMode = 'full' | 'incremental';
+export interface AnchorInfo {
+  status: 'used' | 'none' | 'rejected';
+  block?: string;
+  block_hash?: string;
+  events_n?: number;
+  file_sha256?: string;
+  reason?: string;
+}
+/**
+ * Chain-side event logs of one proposal, validated by an earlier run from the
+ * creation block through anchor_block, whose canonical hash is recorded. SQL plays
+ * no part in an anchor; every run still compares SQL against the full event set.
+ */
+interface ScanAnchor {
+  version: 1;
+  chain_id: string;
+  contract: string;
+  on_chain_id: string;
+  from_block: string;
+  anchor_block: string;
+  anchor_block_hash: string;
+  logs: Array<Record<string, unknown>>;
+  logs_sha256: string;
+  created_at: string;
+}
+type AnchorScope = Pick<
+  ScanAnchor,
+  'chain_id' | 'contract' | 'on_chain_id' | 'from_block'
+>;
+const LOG_FIELDS = [
+  'address',
+  'topics',
+  'data',
+  'blockNumber',
+  'blockHash',
+  'transactionHash',
+  'logIndex',
+] as const;
+const sha256 = (text: string) =>
+  createHash('sha256').update(text).digest('hex');
 export interface VerifyOptions {
   /** Operator-fixed block height; must not exceed head - finality depth. */
   pinBlock?: string | bigint;
@@ -239,6 +289,152 @@ export class BlockchainVerificationService {
     }
   }
 
+  // Newest anchor at or below the pin that is intact, matches this proposal's scope
+  // and whose block hash is still canonical. Anything else falls back to the full
+  // scan from the creation block, and the reason is reported.
+  private async loadScanAnchor(
+    dir: string,
+    scope: AnchorScope,
+    target: bigint,
+    blockAt: (n: bigint) => Promise<any>,
+    validLog: (log: any, start: bigint, end: bigint) => boolean,
+  ): Promise<{ anchor?: ScanAnchor; info: AnchorInfo }> {
+    const folder = join(dir, this.anchorFolder(scope));
+    let names: string[];
+    try {
+      names = (await readdir(folder)).filter((n) =>
+        /^[0-9]{20}\.json$/.test(n),
+      );
+    } catch {
+      return {
+        info: { status: 'none', reason: 'No stored anchor for this proposal.' },
+      };
+    }
+    const candidates = names
+      .map((n) => BigInt(n.slice(0, 20)))
+      .filter((n) => n <= target)
+      .sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
+    if (!candidates.length)
+      return {
+        info: {
+          status: 'none',
+          reason: 'No stored anchor at or below the pinned block.',
+        },
+      };
+    const rejected: string[] = [];
+    const from = BigInt(scope.from_block);
+    for (const block of candidates) {
+      try {
+        const text = await readFile(
+          join(folder, this.anchorFile(block)),
+          'utf8',
+        );
+        const a = JSON.parse(text) as ScanAnchor;
+        if (
+          a.version !== 1 ||
+          a.chain_id !== scope.chain_id ||
+          a.contract !== scope.contract ||
+          a.on_chain_id !== scope.on_chain_id ||
+          a.from_block !== scope.from_block ||
+          a.anchor_block !== block.toString() ||
+          !/^0x[0-9a-f]{64}$/i.test(a.anchor_block_hash) ||
+          !Array.isArray(a.logs) ||
+          sha256(JSON.stringify(a.logs)) !== a.logs_sha256 ||
+          !a.logs.every((log) => validLog(log, from, block))
+        ) {
+          rejected.push(`${block}: invalid or out of scope`);
+          continue;
+        }
+        const live = await blockAt(block);
+        if (
+          !live?.hash ||
+          live.number == null ||
+          BigInt(live.number) !== block ||
+          String(live.hash).toLowerCase() !== a.anchor_block_hash.toLowerCase()
+        ) {
+          rejected.push(`${block}: block hash no longer canonical`);
+          continue;
+        }
+        return {
+          anchor: a,
+          info: {
+            status: 'used',
+            block: a.anchor_block,
+            block_hash: a.anchor_block_hash,
+            events_n: a.logs.length,
+            file_sha256: sha256(text),
+          },
+        };
+      } catch {
+        rejected.push(`${block}: unreadable or canonical block read failed`);
+      }
+    }
+    return {
+      info: {
+        status: 'rejected',
+        reason: `No usable anchor (${rejected.join('; ')}); full scan from the creation block.`,
+      },
+    };
+  }
+
+  // Append-only: one file per anchor block, never overwritten. A failed write
+  // never changes the verification outcome.
+  private async saveScanAnchor(
+    dir: string,
+    scope: AnchorScope,
+    pending: { block: bigint; logs: any[] },
+    block: any,
+  ): Promise<{ block: string; block_hash: string } | { error: string }> {
+    try {
+      if (
+        !block?.hash ||
+        block.number == null ||
+        BigInt(block.number) !== pending.block ||
+        !/^0x[0-9a-f]{64}$/i.test(block.hash)
+      )
+        return { error: 'Anchor block hash unavailable; no anchor written.' };
+      const logs = pending.logs.map((log) =>
+        Object.fromEntries(LOG_FIELDS.map((k) => [k, log[k]])),
+      );
+      const anchor: ScanAnchor = {
+        version: 1,
+        ...scope,
+        anchor_block: pending.block.toString(),
+        anchor_block_hash: block.hash,
+        logs,
+        logs_sha256: sha256(JSON.stringify(logs)),
+        created_at: new Date().toISOString(),
+      };
+      const folder = join(dir, this.anchorFolder(scope));
+      await mkdir(folder, { recursive: true });
+      await writeFile(
+        join(folder, this.anchorFile(pending.block)),
+        JSON.stringify(anchor, null, 2) + '\n',
+        { flag: 'wx' },
+      );
+      return {
+        block: anchor.anchor_block,
+        block_hash: anchor.anchor_block_hash,
+      };
+    } catch {
+      return { error: 'Anchor write failed or the anchor already exists.' };
+    }
+  }
+
+  private anchorFolder(scope: AnchorScope) {
+    if (
+      !/^[0-9]+$/.test(scope.chain_id) ||
+      !/^0x[0-9a-f]{40}$/.test(scope.contract) ||
+      !/^[0-9]+$/.test(scope.on_chain_id)
+    )
+      throw new Error('Invalid anchor scope');
+    return `${scope.chain_id}_${scope.contract}_${scope.on_chain_id}`;
+  }
+
+  private anchorFile(block: bigint) {
+    return block.toString().padStart(20, '0') + '.json';
+  }
+
   async verify(
     id: string,
     daoId?: string,
@@ -253,6 +449,16 @@ export class BlockchainVerificationService {
         'VERIFIER_FINALITY_DEPTH must be a non-negative integer.',
       );
     const finalityDepth = BigInt(depthSetting);
+    const scanMode = String(
+      this.config.get<string>('VERIFIER_SCAN_MODE') ?? 'full',
+    );
+    if (scanMode !== 'full' && scanMode !== 'incremental')
+      throw new Error("VERIFIER_SCAN_MODE must be 'full' or 'incremental'.");
+    const anchorDir = this.config.get<string>('VERIFIER_SCAN_ANCHOR_DIR');
+    if (scanMode === 'incremental' && !anchorDir)
+      throw new Error(
+        'VERIFIER_SCAN_MODE=incremental requires VERIFIER_SCAN_ANCHOR_DIR.',
+      );
     if (options.pinBlock != null && !DECIMAL.test(String(options.pinBlock)))
       throw new BadRequestException(
         'pin_block must be a non-negative integer.',
@@ -643,6 +849,13 @@ export class BlockchainVerificationService {
         ? BigInt(String(creation.block_number))
         : BigInt(this.config.get<string>('GOVERNANCE_DEPLOYMENT_BLOCK') ?? '0');
       let logs: any[] | null = null;
+      let pendingAnchor: { block: bigint; logs: any[] } | undefined;
+      const anchorScope: AnchorScope = {
+        chain_id: String(p.chain_id),
+        contract: p.contract_address.toLowerCase(),
+        on_chain_id: String(p.on_chain_id),
+        from_block: from.toString(),
+      };
       try {
         const topics = [
           names.map((name) => this.abi.getEvent(name)!.topicHash),
@@ -658,13 +871,50 @@ export class BlockchainVerificationService {
           completed_ranges: 0,
           next_block: from.toString(),
           status: 'partial',
+          scan_mode: scanMode,
         };
         report.event_scan = progress;
         if (from < 0n || from > target)
           throw new Error('Invalid event scan bounds');
-        const deadline = performance.now() + 75_000;
+        const validLog = (log: any, start: bigint, end: bigint) =>
+          !(
+            log?.removed ||
+            log?.blockNumber == null ||
+            log?.logIndex == null ||
+            !/^0x[0-9a-f]{64}$/i.test(log.transactionHash) ||
+            !/^0x[0-9a-f]{64}$/i.test(log.blockHash) ||
+            BigInt(log.blockNumber) < start ||
+            BigInt(log.blockNumber) > end ||
+            BigInt(log.logIndex) < 0n ||
+            (log.address != null &&
+              String(log.address).toLowerCase() !==
+                p.contract_address.toLowerCase()) ||
+            log.topics?.[1]?.toLowerCase() !==
+              String(topics[1]).toLowerCase() ||
+            !this.abi.parseLog(log)
+          );
+        const logKey = (log: any) =>
+          `${String(log.transactionHash).toLowerCase()}:${BigInt(log.logIndex)}`;
         const found = new Map<string, any>();
         let cursor = from;
+        if (scanMode === 'incremental') {
+          const loaded = await this.loadScanAnchor(
+            anchorDir!,
+            anchorScope,
+            target,
+            blockAt,
+            validLog,
+          );
+          progress.anchor = loaded.info;
+          if (loaded.anchor) {
+            for (const log of loaded.anchor.logs) found.set(logKey(log), log);
+            cursor = BigInt(loaded.anchor.anchor_block) + 1n;
+            progress.scanned_through = loaded.anchor.anchor_block;
+            progress.next_block = cursor.toString();
+          }
+        }
+        progress.scan_start_block = cursor.toString();
+        const deadline = performance.now() + 75_000;
         while (cursor <= target && progress.completed_ranges < maxPages) {
           if (performance.now() >= deadline) {
             progress.reason = 'Event scan time budget exhausted.';
@@ -693,25 +943,9 @@ export class BlockchainVerificationService {
               ]);
               if (!Array.isArray(batch) || batch.length > 10_000)
                 throw new Error('Invalid or oversized log page');
-              for (const log of batch) {
-                if (
-                  log?.removed ||
-                  log?.blockNumber == null ||
-                  log?.logIndex == null ||
-                  !/^0x[0-9a-f]{64}$/i.test(log.transactionHash) ||
-                  !/^0x[0-9a-f]{64}$/i.test(log.blockHash) ||
-                  BigInt(log.blockNumber) < start ||
-                  BigInt(log.blockNumber) > end ||
-                  BigInt(log.logIndex) < 0n ||
-                  (log.address != null &&
-                    String(log.address).toLowerCase() !==
-                      p.contract_address.toLowerCase()) ||
-                  log.topics?.[1]?.toLowerCase() !==
-                    String(topics[1]).toLowerCase() ||
-                  !this.abi.parseLog(log)
-                )
+              for (const log of batch)
+                if (!validLog(log, start, end))
                   throw new Error('Invalid event in log page');
-              }
               return batch;
             }),
           );
@@ -722,7 +956,7 @@ export class BlockchainVerificationService {
               throw new Error(progress.reason);
             }
             for (const log of page.value) {
-              const key = `${log.transactionHash.toLowerCase()}:${BigInt(log.logIndex)}`;
+              const key = logKey(log);
               const previous = found.get(key);
               if (
                 previous &&
@@ -755,6 +989,12 @@ export class BlockchainVerificationService {
             Number(BigInt(a.blockNumber) - BigInt(b.blockNumber)) ||
             Number(BigInt(a.logIndex) - BigInt(b.logIndex)),
         );
+        if (
+          scanMode === 'incremental' &&
+          progress.scanned_through != null &&
+          progress.anchor?.block !== progress.scanned_through
+        )
+          pendingAnchor = { block: BigInt(progress.scanned_through), logs };
         report.events = logs.map((log) => {
           const decoded = this.abi.parseLog(log)!;
           const args = Object.fromEntries(
@@ -961,6 +1201,7 @@ export class BlockchainVerificationService {
             'The event scan could not validate the returned log data.';
         }
         logs = null;
+        pendingAnchor = undefined;
         report.errors.push('Governance logs could not be completely verified.');
         report.comparisons.push({
           field: 'governance_events',
@@ -1020,6 +1261,20 @@ export class BlockchainVerificationService {
         }
       }
       const canonical = await this.rpc('eth_getBlockByNumber', [block, false]);
+      // An anchor is written only after the pinned block is confirmed unchanged.
+      if (
+        canonical?.hash === snapshot.hash &&
+        pendingAnchor &&
+        report.event_scan
+      )
+        report.event_scan.anchor_written = await this.saveScanAnchor(
+          anchorDir!,
+          anchorScope,
+          pendingAnchor,
+          pendingAnchor.block === pin
+            ? snapshot
+            : await blockAt(pendingAnchor.block).catch(() => null),
+        );
       if (canonical?.hash !== snapshot.hash) {
         report.errors.push(
           'Snapshot block changed during verification (possible chain reorganization).',

@@ -58,6 +58,16 @@ class Summary(unittest.TestCase):
         self.assertEqual(o['p95_duration_s'], 4.0)
         self.assertTrue((self.tmp / 'summary_runs.csv').exists())
 
+    def test_out_writes_a_new_snapshot_folder_and_never_overwrites_it(self):
+        write_run(self.tmp, 'run_1', [{'proposal_id': 'a', 'status': 'verified', 'staleness_blocks': '12', 'duration_ms': '1000'}])
+        out = self.tmp / 'snap'
+        s = summarize.main(['--dir', str(self.tmp), '--out', str(out)])
+        self.assertEqual(s['runs_completed'], 1)
+        self.assertTrue((out / 'summary.json').exists() and (out / 'summary_runs.csv').exists())
+        self.assertFalse((self.tmp / 'summary.json').exists())
+        with self.assertRaises(FileExistsError):
+            summarize.main(['--dir', str(self.tmp), '--out', str(out)])
+
     def test_nearest_rank_p95(self):
         self.assertEqual(summarize.p95(list(range(1, 101))), 95)
         self.assertEqual(summarize.p95([7]), 7)
@@ -127,3 +137,11 @@ class RunnerContract(unittest.TestCase):
         start = src.index('const runnerShaAtStart = sha(__filename);')
         self.assertLess(start, src.index('await verifier.verify('))
         self.assertIn('runner_sha256: runnerShaAtStart', src)
+
+    def test_runner_defaults_to_the_full_scan_and_appends_d28_columns(self):
+        src = (HERE.parent / 'live_verifier_v1' / 'run_live_verifier.cjs').read_text(encoding='utf8')
+        self.assertIn("const scanMode = process.env.VERIFIER_SCAN_MODE || 'full';", src)
+        fields = src[src.index('const FIELDS = ['):src.index('];', src.index('const FIELDS = ['))]
+        self.assertLess(fields.index("'duration_ms'"), fields.index("'scan_mode'"))  # earlier positions unchanged
+        for col in ('scan_start_block', 'anchor_status', 'anchor_written_block'):
+            self.assertIn(f"'{col}'", fields)
