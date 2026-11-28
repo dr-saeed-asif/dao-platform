@@ -13,7 +13,7 @@ On 2026-11-28 the steps below were run exactly as written on a fresh clone. The 
 | npm | 11.3.0 | Comes with Node. |
 | Python | 3.13.2 | 3.10 or newer, standard library only. No `pip install` is needed. |
 | Internet | | Only for `npm ci`, which downloads about 1,400 packages from the public npm registry. |
-| Disk | about 1.5 GB | Most of it is `node_modules`. |
+| Disk | 1.3 GB | Measured for the whole clone after steps 1–3. Most of it is `node_modules`. |
 
 **Operating systems:** tested on Windows 11. Linux and macOS use the same commands. On Windows, run them in Git Bash or PowerShell.
 

@@ -1,0 +1,2 @@
+summarized_utc,scheduler_started_utc,scheduler_end_utc,runs_completed,slots_scheduled_so_far,slots_missed,slots_failed,scheduler_status,note,proposals,verified_rate,median_staleness_blocks,median_duration_s,p95_duration_s
+2026-11-28T08:46:26Z,2026-11-27T13:00:59.801Z,2026-12-04T13:00:59.803Z,20,20,0,0,running,Each run verifies every proposal; overall pools all proposal-verifications across runs. Unverified and mismatched outcomes stay in the denominator of verified_rate.,800,0.575,18.0,13.658,33.17

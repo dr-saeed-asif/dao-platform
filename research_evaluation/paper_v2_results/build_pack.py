@@ -64,14 +64,178 @@ def score_rows(rows):
     return out
 
 
+def scan_mode(summary):
+    return summary.get('scan_mode') or 'full (pre-D28 runner)'
+
+
+def run_note(run, runs, summary):
+    if run == runs[0]:
+        return 'before D9 (no checkpoint hashes)'
+    if summary.get('scan_mode') == 'incremental':
+        used = summary.get('anchor_status_counts', {}).get('used', 0)
+        return f'D28 incremental scan; {used} proposals resumed from a stored anchor' if used else 'D28 incremental scan; no anchors yet (seeds them)'
+    return 'after D9 (hashes + indexer confirmations)'
+
+
+def unverified_cause(report):
+    """Why a live proposal is not verified, derived only from its verifier report."""
+    if report.get('exception'):
+        return 'verifier exception: ' + report['exception']
+    if report.get('on_chain_id') is None:
+        return 'draft: no on-chain identifier (never published)'
+    causes = []
+    bad = [c for c in report.get('comparisons', []) if c['status'] != 'verified']
+    fields = {c['field'] for c in bad}
+    mism = sorted({c['field'] for c in bad if c['status'] == 'mismatched'})
+    if mism:
+        t4 = (' (phantom assignment row 196 from a reverted transaction; T4, repair not approved)'
+              if 'public.proposal_assignments.count' in mism and report.get('on_chain_id') == '32' else '')
+        causes.append('SQL/chain divergence in ' + ', '.join(mism) + t4)
+    scan = report.get('event_scan') or {}
+    if scan.get('status') == 'partial':
+        causes.append(f"event scan partial: page budget reached at block {scan.get('scanned_through')} of {scan.get('target_block')} "
+                      f"(scan from {scan.get('scan_start_block') or scan.get('from_block')}, mode {scan.get('scan_mode') or 'full'})")
+    elif scan.get('status') == 'unavailable':
+        causes.append('event scan unavailable: ' + (scan.get('reason') or ''))
+    if {'winning_option', 'tied'} & fields:
+        causes.append('winning_option/tied NULL in SQL (finalized before commit e0a35f6; backfill replay not approved)')
+    rest = sorted(f for f in fields if f not in {'winning_option', 'tied', 'governance_events.historical_coverage', *mism})
+    if rest:
+        causes.append('other unverified fields: ' + ', '.join(rest))
+    if report.get('errors') and not causes:
+        causes.append('errors: ' + ' | '.join(report['errors']))
+    return '; '.join(causes) or 'unclassified'
+
+
+# Key columns that name a row in each summary table, and the primary source each table is built from.
+WRITER_TABLES = {
+    'live_verifier_runs_comparison.csv': (['run', 'scan_mode'], 'research_evaluation/live_verifier_v1/run_*/summary.json, verifier_results.csv'),
+    'live_verifier_not_verified_causes.csv': (['run', 'on_chain_id'], 'research_evaluation/live_verifier_v1/run_*/verifier_reports.json'),
+    'live_finalized_proposals.csv': (['run', 'on_chain_id'], 'research_evaluation/live_verifier_v1/<latest full run>/verifier_reports.json (field proposal)'),
+    'proxy_vs_strict.csv': (['model', 'condition'], 'CYBERDAO_FINAL_Q1_RESULTS/proxy_vs_strict.json'),
+    'equal_budget_baselines.csv': (['model', 'condition', 'budget'], 'CYBERDAO_FINAL_Q1_RESULTS/per_question_*_metrics.csv; equal_budget_d6/*/scored/scored_per_question.csv'),
+    'b2_sql_baseline.csv': (['model', 'condition', 'source'], 'CYBERDAO_FINAL_Q1_RESULTS/per_question_*_metrics.csv; b2_sql_d7/scored/scored_per_question.csv'),
+    'second_provider_fixture.csv': (['id'], 'research_evaluation/m5_m6_postfix/m6/d8_freshness_summary.json'),
+    'guardrails_agentdojo.csv': (['measure'], 'research_evaluation/guardrails_public_v1/summary.json'),
+    'slither_findings.csv': (['impact', 'detector'], 'packages/contracts/reports/slither/slither-report.json'),
+    'human_adjudication_h1_status.csv': ([], 'research_evaluation/human_adjudication_v2/answer_adjudication_h1/SAMPLE_MANIFEST.json'),
+    'proposal32_assignment_divergence.csv': (['on_chain_id'], 'research_evaluation/proposal32_repair_t4/before/*.json'),
+    'repeated_live_verifier_summary.csv': ([], 'research_evaluation/live_verifier_repeated_t7/snapshots/<newest>/summary.json'),
+    'repeated_live_verifier_runs.csv': (['run'], 'research_evaluation/live_verifier_repeated_t7/snapshots/<newest>/summary_runs.csv'),
+    'hardware.csv': (['file'], 'CYBERDAO_FINAL_Q1_RESULTS/**/hardware_*.json'),
+}
+# Headline numbers: (label, table, row filter, column). Values are looked up, never typed.
+HEADLINES = [
+    ('4B B4 strict reference matches (of 133)', 'proxy_vs_strict.csv', {'model': 'qwen3:4b-instruct', 'condition': 'B4'}, 'strict_n'),
+    ('4B B4 proxy split: substring', 'proxy_vs_strict.csv', {'model': 'qwen3:4b-instruct', 'condition': 'B4'}, 'proxy_substring_n'),
+    ('4B B4 proxy split: number bag', 'proxy_vs_strict.csv', {'model': 'qwen3:4b-instruct', 'condition': 'B4'}, 'proxy_number_bag_n'),
+    ('4B B4 proxy split: cue', 'proxy_vs_strict.csv', {'model': 'qwen3:4b-instruct', 'condition': 'B4'}, 'proxy_cue_n'),
+    ('4B B2_SQL strict matches (of 133)', 'b2_sql_baseline.csv', {'model': 'qwen3:4b-instruct', 'condition': 'B2_SQL'}, 'strict_n'),
+    ('4B B2_SQL strict rate, Wilson 95% low', 'b2_sql_baseline.csv', {'model': 'qwen3:4b-instruct', 'condition': 'B2_SQL'}, 'strict_wilson_lo'),
+    ('4B B2_SQL strict rate, Wilson 95% high', 'b2_sql_baseline.csv', {'model': 'qwen3:4b-instruct', 'condition': 'B2_SQL'}, 'strict_wilson_hi'),
+    ('0.6B B2_SQL strict matches (of 133)', 'b2_sql_baseline.csv', {'model': 'qwen3:0.6b', 'condition': 'B2_SQL'}, 'strict_n'),
+    ('4B B2 failures, original budget', 'equal_budget_baselines.csv', {'condition': 'B2', 'budget': 'original (extra 100 s per-call cap)'}, 'failed_n'),
+    ('4B B2 strict, equal budget', 'equal_budget_baselines.csv', {'condition': 'B2', 'budget': 'equal (200 s case deadline only); complete'}, 'strict_n'),
+    ('4B B3 failures, equal budget', 'equal_budget_baselines.csv', {'condition': 'B3', 'budget': 'equal (200 s case deadline only); complete'}, 'failed_n'),
+    ('4B B3 strict, equal budget', 'equal_budget_baselines.csv', {'condition': 'B3', 'budget': 'equal (200 s case deadline only); complete'}, 'strict_n'),
+    ('Guardrail: injections blocked (k)', 'guardrails_agentdojo.csv', {'measure': 'injection blocked (all templates)'}, 'k'),
+    ('Guardrail: injections (n)', 'guardrails_agentdojo.csv', {'measure': 'injection blocked (all templates)'}, 'n'),
+    ('Guardrail: benign refused (k, any rule)', 'guardrails_agentdojo.csv', {'measure': 'benign refused (any rule)'}, 'k'),
+    ('Guardrail: benign prompts (n)', 'guardrails_agentdojo.csv', {'measure': 'benign refused (any rule)'}, 'n'),
+    ('H1 items prepared for rating', 'human_adjudication_h1_status.csv', {}, 'items_for_rating'),
+    ('H1 ratings returned', 'human_adjudication_h1_status.csv', {}, 'ratings_returned'),
+    ('Proposal 32 active assignments in SQL', 'proposal32_assignment_divergence.csv', {}, 'active_assignments_sql'),
+    ('Proposal 32 MemberAssigned events on chain', 'proposal32_assignment_divergence.csv', {}, 'member_assigned_events'),
+    ('Phantom assignment rows, all proposals', 'proposal32_assignment_divergence.csv', {}, 'phantom_rows_all_proposals'),
+    ('Active assignments checked, all proposals', 'proposal32_assignment_divergence.csv', {}, 'active_assignments_all_proposals'),
+    ('T7 hourly runs completed (snapshot)', 'repeated_live_verifier_summary.csv', {}, 'runs_completed'),
+    ('T7 hourly slots missed (snapshot)', 'repeated_live_verifier_summary.csv', {}, 'slots_missed'),
+    ('T7 verified rate, all proposal-verifications', 'repeated_live_verifier_summary.csv', {}, 'verified_rate'),
+    ('T7 median staleness (blocks)', 'repeated_live_verifier_summary.csv', {}, 'median_staleness_blocks'),
+    ('T7 median / p95 duration per proposal (s): median', 'repeated_live_verifier_summary.csv', {}, 'median_duration_s'),
+    ('T7 median / p95 duration per proposal (s): p95', 'repeated_live_verifier_summary.csv', {}, 'p95_duration_s'),
+]
+
+
+def write_writer_numbers(made):
+    """WRITER_NUMBERS.md: every number of every summary table, each with its table file and column."""
+    def rows_of(name):
+        with (TABLES / name).open(encoding='utf8', newline='') as f:
+            return list(csv.DictReader(f))
+
+    def is_number(v):
+        try:
+            float(v)
+            return v.strip() != ''
+        except (TypeError, ValueError):
+            return False
+
+    out = ['# Numbers for the manuscript', '',
+           'Generated by `build_pack.py`; do not edit by hand. Every value is read from a table in `tables/`, which is rebuilt from the',
+           'primary source named next to it (SHA-256 of every source in `SOURCES.csv`). Cite the table and column; re-run',
+           '`python research_evaluation/paper_v2_results/build_pack.py` after any source changes.', '',
+           'Caveats that travel with these numbers: reference answers are provisional, AI-assisted and not human-validated; a strict',
+           'reference match is not whole-answer correctness; failed and timed-out answers stay in every denominator; H1 kappa is pending.', '',
+           '## Headline numbers', '', '| Number | Value | Table | Row | Column |', '|---|---:|---|---|---|']
+    for label, table, flt, col in HEADLINES:
+        if table not in made:
+            continue
+        hits = [r for r in rows_of(table) if all(r.get(k) == v for k, v in flt.items())]
+        value = hits[0][col] if len(hits) == 1 else f'not found ({len(hits)} rows match)'
+        row = ', '.join(f'{k}={v}' for k, v in flt.items()) or 'only row'
+        out.append(f'| {label} | {value} | `tables/{table}` | {row} | `{col}` |')
+    comp = 'live_verifier_runs_comparison.csv'
+    if comp in made:
+        out += ['', '### Live verifier runs (all runs, 40 proposals each)', '',
+                '| Run | Scan mode | Verified | Unverified | Mismatched | Pin: checkpoint | Partial scans | Anchors used | Staleness min / median / max | Run wall time (s) |',
+                '|---|---|---:|---:|---:|---:|---:|---:|---|---:|']
+        for r in rows_of(comp):
+            out.append(f"| {r['run']} | {r['scan_mode']} | {r['verified_n']} | {r['unverified_n']} | {r['mismatched_n']} | {r['pin_indexer_checkpoint_n']} | "
+                       f"{r['event_scan_partial_n']} | {r['anchor_used_n']} | {r['staleness_min']} / {r['staleness_median']} / {r['staleness_max']} | {r['run_wall_s']} |")
+        out.append('')
+        out.append(f'Source: `tables/{comp}`, columns as headed. Primary source: {WRITER_TABLES[comp][1]}.')
+    out += ['', '## Every number, by table', '']
+    for table, (keys, primary) in WRITER_TABLES.items():
+        if table not in made:
+            continue
+        rows = rows_of(table)
+        out += [f'### `tables/{table}`', '', f'Primary source: {primary}.', '', '| Row | Column | Value |', '|---|---|---:|']
+        for i, r in enumerate(rows):
+            label = ', '.join(f'{k}={r[k]}' for k in keys if k in r) or f'row {i + 1}'
+            for col, v in r.items():
+                if col not in keys and is_number(v):
+                    out.append(f'| {label} | `{col}` | {v} |')
+        out.append('')
+    (HERE / 'WRITER_NUMBERS.md').write_text('\n'.join(out) + '\n', encoding='utf8')
+
+
 def main():
     made, notes = [], []
 
     # 1. Live verifier (D5, D9)
     runs = sorted(p for p in (E / 'live_verifier_v1').glob('run_*') if p.is_dir())
-    rows = []
+    rows, comparison = [], []
     for run in runs:
         s, m = load_json(run / 'summary.json'), load_json(run / 'RUN_MANIFEST.json')
+        per_rows = load_csv(run / 'verifier_results.csv')
+        stale = sorted(int(r['staleness_blocks']) for r in per_rows if r['staleness_blocks'])
+        dur = [int(r['duration_ms']) / 1000 for r in per_rows if r['duration_ms']]
+        comparison.append({'run': run.name, 'started_utc': s['started_utc'], 'scan_mode': scan_mode(s), 'proposals': s['proposals_n'],
+                           **{f'{k}_n': s['outcome_counts'].get(k, 0) for k in ('verified', 'unverified', 'mismatched', 'unavailable', 'exception')},
+                           **{f'pin_{k}_n': s['pin_source_counts'].get(k, 0) for k in ('indexer_checkpoint', 'finalized_head', 'operator')},
+                           'pin_none_n': s['pin_source_counts'].get('', 0),
+                           'event_scan_complete_n': s['event_scan_status_counts'].get('complete', 0),
+                           'event_scan_partial_n': s['event_scan_status_counts'].get('partial', 0),
+                           'anchor_used_n': s.get('anchor_status_counts', {}).get('used', 0),
+                           'scan_start_after_creation_n': sum(1 for r in per_rows if r.get('scan_start_block') and r.get('scan_from_block')
+                                                             and r['scan_start_block'] != r['scan_from_block']),
+                           'staleness_min': stale[0] if stale else '', 'staleness_median': statistics.median(stale) if stale else '',
+                           'staleness_max': stale[-1] if stale else '',
+                           'median_duration_s': round(statistics.median(dur), 3) if dur else '',
+                           'max_duration_s': round(max(dur), 3) if dur else '',
+                           'run_wall_s': round((datetime.datetime.fromisoformat(s['finished_utc'].replace('Z', '+00:00'))
+                                                - datetime.datetime.fromisoformat(s['started_utc'].replace('Z', '+00:00'))).total_seconds(), 1),
+                           'note': run_note(run, runs, s)})
         rows.append({'run': run.name, 'started_utc': s['started_utc'], 'proposals': s['proposals_n'], 'finality_depth': s['finality_depth'],
                      **{f'{k}_n': s['outcome_counts'].get(k, 0) for k in ('verified', 'unverified', 'mismatched')},
                      'pin_indexer_checkpoint_n': s['pin_source_counts'].get('indexer_checkpoint', 0),
@@ -80,11 +244,38 @@ def main():
                      'event_scan_partial_n': s['event_scan_status_counts'].get('partial', 0),
                      'staleness_min': s['staleness_blocks']['min'], 'staleness_max': s['staleness_blocks']['max'],
                      'verifier_commit': m['verifier']['last_commit_touching_verifier'],
-                     'note': 'before D9 (no checkpoint hashes)' if run == runs[0] else 'after D9 (hashes + indexer confirmations)',
+                     'note': run_note(run, runs, s),
                      'loaded_verifier_sha256': m['verifier'].get('compiled_sha256') or ''})
-        per = load_csv(run / 'verifier_results.csv')
-        made.append(write(f'live_verifier_{run.name}_per_proposal.csv', per))
+        made.append(write(f'live_verifier_{run.name}_per_proposal.csv', per_rows))
     made.append(write('live_verifier_runs.csv', rows))
+    made.append(write('live_verifier_runs_comparison.csv', comparison))
+    # Every proposal not verified in the latest run of each scan mode, with its cause.
+    causes = []
+    for mode in ('full', 'incremental'):
+        latest = [r for r in runs if load_json(r / 'summary.json').get('scan_mode') == mode]
+        if not latest:
+            continue
+        run = latest[-1]
+        for report in load_json(run / 'verifier_reports.json'):
+            if report.get('status') != 'verified':
+                scan = report.get('event_scan') or {}
+                causes.append({'run': run.name, 'scan_mode': mode, 'proposal_id': report.get('proposal_id'), 'on_chain_id': report.get('on_chain_id') or '',
+                               'status': report.get('status', 'exception'), 'event_scan_status': scan.get('status', ''),
+                               'scan_start_block': scan.get('scan_start_block', ''), 'scanned_through': scan.get('scanned_through', ''),
+                               'target_block': scan.get('target_block', ''), 'cause': unverified_cause(report)})
+    if causes:
+        made.append(write('live_verifier_not_verified_causes.csv', causes))
+    # Finalized proposals on the live chain (zero-vote ties, F10), from the latest full-scan run.
+    full = [r for r in runs if load_json(r / 'summary.json').get('scan_mode', 'full') == 'full']
+    fin = []
+    for report in load_json(full[-1] / 'verifier_reports.json'):
+        prop = report.get('proposal') or {}
+        if prop.get('finalized'):
+            fin.append({'run': full[-1].name, 'on_chain_id': report['on_chain_id'], 'vote_count': prop['voteCount'],
+                        'option_counts': ' '.join(report.get('vote_counts') or []), 'winning_option': prop['winningOption'],
+                        'tied': prop['tied'], 'zero_vote': int(prop['voteCount']) == 0})
+    if fin:
+        made.append(write('live_finalized_proposals.csv', sorted(fin, key=lambda r: int(r['on_chain_id']))))
 
     # 2. Proxy vs strict, all 14 original model x condition cells (1,862 answers)
     pvs = load_json(R / 'proxy_vs_strict.json')
@@ -175,8 +366,10 @@ def main():
         notes.append('T5: 6 finalized proposals have NULL winning_option/tied in SQL (pre-e0a35f6 data); full replay pending human approval')
 
     # 8d. Repeated live verification (T7)
-    t7 = E / 'live_verifier_repeated_t7'
-    if (t7 / 'summary_runs.csv').exists():
+    # Read from the newest committed snapshot (F5); the live summary files are git-ignored.
+    snaps = sorted(p for p in (E / 'live_verifier_repeated_t7' / 'snapshots').glob('summary_*') if (p / 'summary_runs.csv').exists())
+    if snaps:
+        t7 = snaps[-1]
         made.append(write('repeated_live_verifier_runs.csv', load_csv(t7 / 'summary_runs.csv')))
         rep = load_json(t7 / 'summary.json')
         made.append(write('repeated_live_verifier_summary.csv', [{k: v for k, v in {**rep, **(rep.get('overall') or {})}.items() if not isinstance(v, (dict, list))}]))
@@ -199,6 +392,7 @@ def main():
         w.writerows(sorted(sources.items()))
     (HERE / 'pack_manifest.json').write_text(json.dumps({'built_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
                                                          'tables': sorted(set(made)), 'open_items': notes}, indent=2) + '\n', encoding='utf8')
+    write_writer_numbers(set(made))
     print('\n'.join(sorted(set(made))))
     print('open items:', notes)
 

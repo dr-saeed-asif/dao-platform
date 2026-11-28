@@ -1,0 +1,7 @@
+run,on_chain_id,vote_count,option_counts,winning_option,tied,zero_vote
+run_20261128T082140Z_depth12,5,0,0 0 0,0,True,True
+run_20261128T082140Z_depth12,6,0,0 0,0,True,True
+run_20261128T082140Z_depth12,7,1,1 0 0,0,False,False
+run_20261128T082140Z_depth12,14,0,0 0 0,0,True,True
+run_20261128T082140Z_depth12,23,3,0 1 2,2,False,False
+run_20261128T082140Z_depth12,39,2,2 0 0,0,False,False

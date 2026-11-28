@@ -1,0 +1,7 @@
+run,started_utc,scan_mode,proposals,verified_n,unverified_n,mismatched_n,unavailable_n,exception_n,pin_indexer_checkpoint_n,pin_finalized_head_n,pin_operator_n,pin_none_n,event_scan_complete_n,event_scan_partial_n,anchor_used_n,scan_start_after_creation_n,staleness_min,staleness_median,staleness_max,median_duration_s,max_duration_s,run_wall_s,note
+run_20261127T074331Z_depth12,2026-11-27T07:43:31.219Z,full (pre-D28 runner),40,3,36,1,0,0,0,39,0,1,27,12,0,0,12,12,12,13.597,61.027,716.1,before D9 (no checkpoint hashes)
+run_20261127T081005Z_depth12,2026-11-27T08:10:05.742Z,full (pre-D28 runner),40,23,16,1,0,0,38,1,0,1,27,12,0,0,12,18,27,14.192,37.239,721.2,after D9 (hashes + indexer confirmations)
+run_20261127T124757Z_depth12,2026-11-27T12:47:57.114Z,full (pre-D28 runner),40,23,16,1,0,0,38,1,0,1,27,12,0,0,12,21,75,14.28,33.84,728.2,after D9 (hashes + indexer confirmations)
+run_20261128T082140Z_depth12,2026-11-28T08:21:40.223Z,full,40,23,16,1,0,0,39,0,0,1,27,12,0,0,13,20,26,13.815,31.93,706.3,after D9 (hashes + indexer confirmations)
+run_20261128T083329Z_depth12,2026-11-28T08:33:29.622Z,incremental,40,23,16,1,0,0,38,1,0,1,27,12,0,0,12,16,25,13.651,31.049,695.0,D28 incremental scan; no anchors yet (seeds them)
+run_20261128T084506Z_depth12,2026-11-28T08:45:06.954Z,incremental,40,32,7,1,0,0,37,2,0,1,39,0,39,39,12,23,26,0.367,3.976,49.8,D28 incremental scan; 39 proposals resumed from a stored anchor
