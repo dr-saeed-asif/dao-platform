@@ -2173,5 +2173,24 @@
     },
     "previous_release": "release_commits (paper-v2) is unchanged",
     "meaning": "Committed and tagged source for paper v3 (D5-D18, T1-T11). Not pushed; see research_evaluation/PENDING_HUMAN.md."
+  },
+  "release_commits_v4": {
+    "tag": "paper-v4",
+    "recorded_utc": "2026-11-28T08:49:26.636863+00:00",
+    "dao": {
+      "repository": "dao-platform",
+      "branch": "fix/c2-production-auth-guards",
+      "content_commit": "52a21a634b6941a6204521be7056b7d7e4d2581e",
+      "tag_points_to": "the commit that adds this release_commits_v4 block and research_evaluation/SESSION_REPORT_2.md; its parent is content_commit"
+    },
+    "ai": {
+      "repository": "api-ai-server",
+      "branch": "feature/ai-backend-development",
+      "commit": "1c26e54f758b70819a652c7bbaa08b7c8c60be79",
+      "tag_commit": "1c26e54f758b70819a652c7bbaa08b7c8c60be79",
+      "tag_points_to": "commit (unchanged since paper-v3)"
+    },
+    "previous_releases": "release_commits (paper-v2) and release_commits_v3 (paper-v3) are unchanged; both tags were not moved",
+    "meaning": "Committed and tagged source for session 2 (F1 D28 incremental scan, F4 live runs 4-6, F5 T7 snapshot, F9 reproduction guide and lockfile fix, F10, F11). Not pushed; see research_evaluation/PENDING_HUMAN.md."
   }
 }
