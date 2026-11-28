@@ -1,0 +1,23 @@
+{
+  "summarized_utc": "2026-11-28T13:12:32Z",
+  "scheduler_started_utc": "2026-11-27T13:00:59.801Z",
+  "scheduler_end_utc": "2026-12-04T13:00:59.803Z",
+  "runs_completed": 25,
+  "slots_scheduled_so_far": 25,
+  "slots_missed": 0,
+  "slots_failed": 0,
+  "scheduler_status": "running",
+  "overall": {
+    "proposals": 1000,
+    "outcomes": {
+      "mismatched": 23,
+      "unverified": 397,
+      "verified": 580
+    },
+    "verified_rate": 0.58,
+    "median_staleness_blocks": 18,
+    "median_duration_s": 13.651,
+    "p95_duration_s": 32.635
+  },
+  "note": "Each run verifies every proposal; overall pools all proposal-verifications across runs. Unverified and mismatched outcomes stay in the denominator of verified_rate."
+}
