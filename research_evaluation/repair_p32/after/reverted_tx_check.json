@@ -1,0 +1,159 @@
+{
+  "checked_utc": "2026-11-28T11:56:45.437Z",
+  "query": "SELECT pa.id, pa.proposal_id, p.on_chain_id, pa.member_address, pa.assigned, pa.transaction_hash, ct.receipt_status AS sql_receipt_status FROM proposal_assignments pa JOIN proposals p ON p.id = pa.proposal_id LEFT JOIN chain_transactions ct ON ct.transaction_hash = pa.transaction_hash ORDER BY pa.id",
+  "receipts": {
+    "0x99eb0a6e9a3bc136ff998463c5e36360b3a4e5decfe1edeef52049d793ab4120": {
+      "status": "0x1",
+      "blockNumber": "0x1206a49",
+      "logs": 3
+    },
+    "0xb317e5aad9207b6944f769de88515c9423a08a19209ec833782070bba206aaae": {
+      "status": "0x1",
+      "blockNumber": "0xebfb07",
+      "logs": 1
+    },
+    "0xe7e5bc2508c10eb51fb4750a6cb525c4eb75e11da1c40d9a4a7ac42ce6da4336": {
+      "status": "0x1",
+      "blockNumber": "0xebfef4",
+      "logs": 1
+    },
+    "0xcee8dc8d1583c51264873b5221c01e80ba5257623089dda3f1f9cdf11e5e3cb2": {
+      "status": "0x1",
+      "blockNumber": "0xec7ca7",
+      "logs": 1
+    },
+    "0x1988d0f7e4f01c18af4369690351fd943ad2b06e8a57d32a2097a146a45641e3": {
+      "status": "0x1",
+      "blockNumber": "0xec848d",
+      "logs": 1
+    },
+    "0x628147f62ec5fa354b9532cfd7bbf94779ed80ae4f120b5e8a813771adbf804d": {
+      "status": "0x1",
+      "blockNumber": "0xec8829",
+      "logs": 2
+    },
+    "0x2ff261738a1f0ea01cb4224c4e67f53102870721b71c02682fa67d12771a5734": {
+      "status": "0x1",
+      "blockNumber": "0xec9c21",
+      "logs": 1
+    },
+    "0x65caa37e5810a6249397133e4a26b9f2d68612a3d451af0dd2951453b69aa4b4": {
+      "status": "0x1",
+      "blockNumber": "0xed2cde",
+      "logs": 1
+    },
+    "0x9186f556b7fe9420c7d244b40e27dd9e772a05d3df2c0e35ead754292c2c09a8": {
+      "status": "0x1",
+      "blockNumber": "0xed341e",
+      "logs": 1
+    },
+    "0x34d627daa87ecf238682b982abb807590c3b81889e1d27439d3c0b7b69160fa7": {
+      "status": "0x1",
+      "blockNumber": "0xedda7c",
+      "logs": 1
+    },
+    "0x0b9c4fed9ef9953f32c0d736e548be546d57fdfc7847529c4e7f34f1750ee829": {
+      "status": "0x1",
+      "blockNumber": "0xede3b1",
+      "logs": 1
+    },
+    "0xd504d2d7c9dd1676c7b5a65c641575a9a3b3b6c25409d6f07e30619c454b6200": {
+      "status": "0x1",
+      "blockNumber": "0xf048b8",
+      "logs": 2
+    },
+    "0x88ae52a0a590378566494a847452af6c43b717af027334ef91028c221794c844": {
+      "status": "0x1",
+      "blockNumber": "0x11e7d5e",
+      "logs": 3
+    },
+    "0x2dcc1cf5851bd96ff086f27d4576762c6c50a04ce98237d6379e5405863926cf": {
+      "status": "0x1",
+      "blockNumber": "0x1204c05",
+      "logs": 3
+    },
+    "0xbcc976cf671d2b2bf328c7b97508757f284189f92140e1056c1a9b3ee29a384a": {
+      "status": "0x1",
+      "blockNumber": "0x1205b05",
+      "logs": 2
+    },
+    "0xdafa3a8eb96bae4dca1b5b92c066d5d4ddb08fe7a51cb02dc22c440dddf2f9df": {
+      "status": "0x1",
+      "blockNumber": "0x121455f",
+      "logs": 3
+    },
+    "0x3a5336658b8bd69cafc7f3289fb4b699549696268bddaea16954620e197d94de": {
+      "status": "0x1",
+      "blockNumber": "0x12145f9",
+      "logs": 9
+    },
+    "0xb022ac820bc61bf825f50f43b93b1b83110231af28143d7d6b51fd10cf068563": {
+      "status": "0x1",
+      "blockNumber": "0x123d527",
+      "logs": 9
+    },
+    "0x8dabf7f35ea4d944276226c6704b9a53b1ee0f72cbbcb249a75f1c6f660fc97f": {
+      "status": "0x1",
+      "blockNumber": "0x1273827",
+      "logs": 9
+    },
+    "0xd5110675bec8f4a3d11597a7ab480250e352961de346fc63a67b6661f3d09957": {
+      "status": "0x0",
+      "blockNumber": "0x1273a0f",
+      "logs": 0
+    },
+    "0xb35aebd0f8e463e7fb64997d99b5a544f8c53d7b0b3848e63ae34b604e86f6fe": {
+      "status": "0x1",
+      "blockNumber": "0x127450d",
+      "logs": 4
+    },
+    "0xc26b9d8c5658caf6282bc6bb29c44958b9b6a3bb72b2d8fdbf8bb42e8c4c007c": {
+      "status": "0x1",
+      "blockNumber": "0x127b377",
+      "logs": 10
+    },
+    "0x68b2ba3dc54d33ffa22496108edbcc3e54e8d9f0d4a54f047dc3fbc0465a70c2": {
+      "status": "0x1",
+      "blockNumber": "0x1285011",
+      "logs": 3
+    },
+    "0xe433540de9070bd2cd70a23a711482eba9009d504ccd75b599ade871f47a8d50": {
+      "status": "0x1",
+      "blockNumber": "0x128fdd2",
+      "logs": 9
+    },
+    "0x7245209c4c3f3bd8a4c524e89d9cc12065175f5a62a008581acc5f403227e96a": {
+      "status": "0x1",
+      "blockNumber": "0x12b1d5f",
+      "logs": 10
+    },
+    "0xfb4a4eb7b733a01004d3d1e4d91646959cd6295282db2dbba603e042a2dd6071": {
+      "status": "0x1",
+      "blockNumber": "0x12c1772",
+      "logs": 10
+    },
+    "0x12064ff36697c4fca6032e89d1eddcbbce519ea72147276f5f53d64d639784d2": {
+      "status": "0x1",
+      "blockNumber": "0x12c2cb2",
+      "logs": 10
+    }
+  },
+  "rows_checked": 111,
+  "active_rows": 108,
+  "distinct_transactions": 27,
+  "chain_status_counts": {
+    "success": 110,
+    "reverted": 1
+  },
+  "reverted_rows": [
+    {
+      "id": "196",
+      "on_chain_id": "32",
+      "assigned": false,
+      "transaction_hash": "0xd5110675bec8f4a3d11597a7ab480250e352961de346fc63a67b6661f3d09957",
+      "sql_receipt_status": "CONFIRMED"
+    }
+  ],
+  "reverted_active_rows": [],
+  "unresolved_rows": []
+}

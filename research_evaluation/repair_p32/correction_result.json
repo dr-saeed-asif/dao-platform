@@ -1,0 +1,26 @@
+{
+  "started_utc": "2026-11-28T11:56:39.906Z",
+  "finished_utc": "2026-11-28T11:56:39.928Z",
+  "statement": {
+    "text": "UPDATE proposal_assignments SET assigned = false, updated_at = now() WHERE id = $1 AND proposal_id = $2 AND transaction_hash = $3 AND member_address = $4 AND assigned = true AND latest_evidence_id IS NULL RETURNING id, proposal_id, member_address, assigned, transaction_hash, latest_evidence_id, updated_at",
+    "values": [
+      "196",
+      "d79ac7ba-c040-4e5e-9ee5-ebdbfa1d5a21",
+      "0xd5110675bec8f4a3d11597a7ab480250e352961de346fc63a67b6661f3d09957",
+      "0x43b30c380b465d4fe632cadb7bbf0be8ea53a04b"
+    ]
+  },
+  "row_count": 1,
+  "outcome": "committed",
+  "returned": [
+    {
+      "id": "196",
+      "proposal_id": "d79ac7ba-c040-4e5e-9ee5-ebdbfa1d5a21",
+      "member_address": "0x43b30c380b465d4fe632cadb7bbf0be8ea53a04b",
+      "assigned": false,
+      "transaction_hash": "0xd5110675bec8f4a3d11597a7ab480250e352961de346fc63a67b6661f3d09957",
+      "latest_evidence_id": null,
+      "updated_at": "2026-11-28T11:56:39.909Z"
+    }
+  ]
+}
