@@ -111,7 +111,11 @@ describe("CyberDAOGovernance", () => {
 describe("CyberDAOGovernance edge cases", () => {
   let chain, provider, owner, members, outsider, contract;
 
-  const now = async () => Number((await provider.getBlock("latest")).timestamp);
+  // Ask ganache directly: ethers caches the latest block number for a short time, so
+  // provider.getBlock("latest") right after another test's blocks can return a stale block,
+  // and a startsAt derived from it is already in the past (InvalidVotingPeriod).
+  const now = async () =>
+    Number(BigInt((await chain.request({ method: "eth_getBlockByNumber", params: ["latest", false] })).timestamp));
   // Mine an empty block at `timestamp`; the next transaction is mined at timestamp + 1.
   const mineAt = (timestamp) => provider.send("evm_mine", [{ timestamp }]);
   // Revert checks ask ganache directly for a gas estimate (evaluated at the latest block's
