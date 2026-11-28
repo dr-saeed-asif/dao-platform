@@ -1,26 +1,15 @@
 run,scan_mode,proposal_id,on_chain_id,status,event_scan_status,scan_start_block,scanned_through,target_block,cause
-run_20261128T082140Z_depth12,full,onchain-1,1,unverified,partial,15465218,20465217,21065126,"event scan partial: page budget reached at block 20465217 of 21065126 (scan from 15465218, mode full)"
-run_20261128T082140Z_depth12,full,onchain-2,2,unverified,partial,15466203,20466202,21065139,"event scan partial: page budget reached at block 20466202 of 21065139 (scan from 15466203, mode full)"
-run_20261128T082140Z_depth12,full,onchain-3,3,unverified,partial,15467907,20467906,21065152,"event scan partial: page budget reached at block 20467906 of 21065152 (scan from 15467907, mode full)"
-run_20261128T082140Z_depth12,full,onchain-4,4,unverified,partial,15498400,20498399,21065166,"event scan partial: page budget reached at block 20498399 of 21065166 (scan from 15498400, mode full)"
-run_20261128T082140Z_depth12,full,onchain-5,5,unverified,partial,15500418,20500417,21065179,"event scan partial: page budget reached at block 20500417 of 21065179 (scan from 15500418, mode full); winning_option/tied NULL in SQL (finalized before commit e0a35f6; backfill replay not approved)"
-run_20261128T082140Z_depth12,full,onchain-6,6,unverified,partial,15501352,20501351,21065192,"event scan partial: page budget reached at block 20501351 of 21065192 (scan from 15501352, mode full); winning_option/tied NULL in SQL (finalized before commit e0a35f6; backfill replay not approved)"
-run_20261128T082140Z_depth12,full,onchain-7,7,unverified,partial,15506464,20506463,21065206,"event scan partial: page budget reached at block 20506463 of 21065206 (scan from 15506464, mode full); winning_option/tied NULL in SQL (finalized before commit e0a35f6; backfill replay not approved)"
-run_20261128T082140Z_depth12,full,onchain-8,8,unverified,partial,15543517,20543516,21065219,"event scan partial: page budget reached at block 20543516 of 21065219 (scan from 15543517, mode full)"
-run_20261128T082140Z_depth12,full,onchain-9,9,unverified,partial,15545373,20545372,21065232,"event scan partial: page budget reached at block 20545372 of 21065232 (scan from 15545373, mode full)"
-run_20261128T082140Z_depth12,full,onchain-10,10,unverified,partial,15587963,20587962,21065246,"event scan partial: page budget reached at block 20587962 of 21065246 (scan from 15587963, mode full)"
-run_20261128T082140Z_depth12,full,onchain-11,11,unverified,partial,15590320,20590319,21065259,"event scan partial: page budget reached at block 20590319 of 21065259 (scan from 15590320, mode full)"
-run_20261128T082140Z_depth12,full,onchain-12,12,unverified,partial,15747255,20747254,21065272,"event scan partial: page budget reached at block 20747254 of 21065272 (scan from 15747255, mode full)"
-run_20261128T082140Z_depth12,full,onchain-14,14,unverified,complete,18735357,21065299,21065299,winning_option/tied NULL in SQL (finalized before commit e0a35f6; backfill replay not approved)
-run_20261128T082140Z_depth12,full,onchain-23,23,unverified,complete,18775387,21065352,21065352,winning_option/tied NULL in SQL (finalized before commit e0a35f6; backfill replay not approved)
-run_20261128T082140Z_depth12,full,58ff79e0-ec57-4a7e-ba86-469c4b875052,,unverified,,,,,draft: no on-chain identifier (never published)
-run_20261128T082140Z_depth12,full,d79ac7ba-c040-4e5e-9ee5-ebdbfa1d5a21,32,mismatched,complete,19347494,21065406,21065406,"SQL/chain divergence in public.proposal_assignments.count (phantom assignment row 196 from a reverted transaction; T4, repair not approved)"
-run_20261128T082140Z_depth12,full,38a3c43c-1e3b-47c9-8688-20e6e64ec495,39,unverified,complete,19672237,21065432,21065432,winning_option/tied NULL in SQL (finalized before commit e0a35f6; backfill replay not approved)
-run_20261128T084506Z_depth12,incremental,onchain-5,5,unverified,complete,20500418,21065752,21065752,winning_option/tied NULL in SQL (finalized before commit e0a35f6; backfill replay not approved)
-run_20261128T084506Z_depth12,incremental,onchain-6,6,unverified,complete,20501352,21065752,21065752,winning_option/tied NULL in SQL (finalized before commit e0a35f6; backfill replay not approved)
-run_20261128T084506Z_depth12,incremental,onchain-7,7,unverified,complete,20506464,21065766,21065766,winning_option/tied NULL in SQL (finalized before commit e0a35f6; backfill replay not approved)
-run_20261128T084506Z_depth12,incremental,onchain-14,14,unverified,complete,21065607,21065766,21065766,winning_option/tied NULL in SQL (finalized before commit e0a35f6; backfill replay not approved)
-run_20261128T084506Z_depth12,incremental,onchain-23,23,unverified,complete,21065660,21065766,21065766,winning_option/tied NULL in SQL (finalized before commit e0a35f6; backfill replay not approved)
-run_20261128T084506Z_depth12,incremental,58ff79e0-ec57-4a7e-ba86-469c4b875052,,unverified,,,,,draft: no on-chain identifier (never published)
-run_20261128T084506Z_depth12,incremental,d79ac7ba-c040-4e5e-9ee5-ebdbfa1d5a21,32,mismatched,complete,21065713,21065766,21065766,"SQL/chain divergence in public.proposal_assignments.count (phantom assignment row 196 from a reverted transaction; T4, repair not approved)"
-run_20261128T084506Z_depth12,incremental,38a3c43c-1e3b-47c9-8688-20e6e64ec495,39,unverified,complete,21065753,21065780,21065780,winning_option/tied NULL in SQL (finalized before commit e0a35f6; backfill replay not approved)
+run_20261128T123033Z_depth12,full,onchain-1,1,unverified,partial,15465218,20465217,21071766,"event scan partial: page budget reached at block 20465217 of 21071766 (scan from 15465218, mode full)"
+run_20261128T123033Z_depth12,full,onchain-2,2,unverified,partial,15466203,20466202,21071779,"event scan partial: page budget reached at block 20466202 of 21071779 (scan from 15466203, mode full)"
+run_20261128T123033Z_depth12,full,onchain-3,3,unverified,partial,15467907,20467906,21071792,"event scan partial: page budget reached at block 20467906 of 21071792 (scan from 15467907, mode full)"
+run_20261128T123033Z_depth12,full,onchain-4,4,unverified,partial,15498400,20498399,21071806,"event scan partial: page budget reached at block 20498399 of 21071806 (scan from 15498400, mode full)"
+run_20261128T123033Z_depth12,full,onchain-5,5,unverified,partial,15500418,20500417,21071819,"event scan partial: page budget reached at block 20500417 of 21071819 (scan from 15500418, mode full)"
+run_20261128T123033Z_depth12,full,onchain-6,6,unverified,partial,15501352,20501351,21071832,"event scan partial: page budget reached at block 20501351 of 21071832 (scan from 15501352, mode full)"
+run_20261128T123033Z_depth12,full,onchain-7,7,unverified,partial,15506464,20506463,21071846,"event scan partial: page budget reached at block 20506463 of 21071846 (scan from 15506464, mode full)"
+run_20261128T123033Z_depth12,full,onchain-8,8,unverified,partial,15543517,20543516,21071859,"event scan partial: page budget reached at block 20543516 of 21071859 (scan from 15543517, mode full)"
+run_20261128T123033Z_depth12,full,onchain-9,9,unverified,partial,15545373,20545372,21071872,"event scan partial: page budget reached at block 20545372 of 21071872 (scan from 15545373, mode full)"
+run_20261128T123033Z_depth12,full,onchain-10,10,unverified,partial,15587963,20587962,21071886,"event scan partial: page budget reached at block 20587962 of 21071886 (scan from 15587963, mode full)"
+run_20261128T123033Z_depth12,full,onchain-11,11,unverified,partial,15590320,20590319,21071899,"event scan partial: page budget reached at block 20590319 of 21071899 (scan from 15590320, mode full)"
+run_20261128T123033Z_depth12,full,onchain-12,12,unverified,partial,15747255,20747254,21071912,"event scan partial: page budget reached at block 20747254 of 21071912 (scan from 15747255, mode full)"
+run_20261128T123033Z_depth12,full,58ff79e0-ec57-4a7e-ba86-469c4b875052,,unverified,,,,,draft: no on-chain identifier (never published)
+run_20261128T125350Z_depth12,incremental,58ff79e0-ec57-4a7e-ba86-469c4b875052,,unverified,,,,,draft: no on-chain identifier (never published)

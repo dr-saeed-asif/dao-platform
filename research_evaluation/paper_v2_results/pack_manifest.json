@@ -1,5 +1,5 @@
 {
-  "built_utc": "2026-11-28T08:47:02.877815+00:00",
+  "built_utc": "2026-11-28T13:12:37.254317+00:00",
   "tables": [
     "b2_sql_baseline.csv",
     "equal_budget_baselines.csv",
@@ -14,19 +14,24 @@
     "live_verifier_run_20261128T082140Z_depth12_per_proposal.csv",
     "live_verifier_run_20261128T083329Z_depth12_per_proposal.csv",
     "live_verifier_run_20261128T084506Z_depth12_per_proposal.csv",
+    "live_verifier_run_20261128T123033Z_depth12_per_proposal.csv",
+    "live_verifier_run_20261128T124217Z_depth12_per_proposal.csv",
+    "live_verifier_run_20261128T125350Z_depth12_per_proposal.csv",
     "live_verifier_runs.csv",
     "live_verifier_runs_comparison.csv",
     "proposal32_assignment_divergence.csv",
+    "proposal32_repair.csv",
     "proxy_vs_strict.csv",
     "repeated_live_verifier_runs.csv",
     "repeated_live_verifier_summary.csv",
     "second_provider_fixture.csv",
-    "slither_findings.csv"
+    "slither_findings.csv",
+    "winner_tie_backfill.csv",
+    "winner_tie_backfill_summary.csv"
   ],
   "open_items": [
     "D8 live reconciliation with two real providers not run: no second CyberChain RPC endpoint available",
     "Cohen kappa pending: H1 ratings not yet returned",
-    "T5: 6 finalized proposals have NULL winning_option/tied in SQL (pre-e0a35f6 data); full replay pending human approval",
-    "T7 repeated live verification in progress: 20 runs summarised when the pack was built"
+    "T7 repeated live verification in progress: 25 runs summarised when the pack was built"
   ]
 }

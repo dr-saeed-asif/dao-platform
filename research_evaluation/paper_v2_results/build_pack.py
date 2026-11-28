@@ -68,13 +68,46 @@ def scan_mode(summary):
     return summary.get('scan_mode') or 'full (pre-D28 runner)'
 
 
-def run_note(run, runs, summary):
+def g2_replay_result():
+    """The successful replay record (HTTP 2xx) among replay_result.json and attempts/*.json, else None."""
+    g2 = E / 'replay_backfill_g2'
+    for path in sorted([g2 / 'replay_result.json', *(g2 / 'attempts').glob('replay_result_*.json')], reverse=True):
+        if path.exists():
+            rec = json.loads(path.read_text(encoding='utf-8'))
+            if 200 <= int(rec.get('http_status') or 0) < 300:
+                return path, rec
+    return None
+
+
+def data_corrected_utc():
+    """When the G1 row correction and the G2 replay both finished, from their records; None before both exist."""
+    try:
+        g1 = json.loads((E / 'repair_p32' / 'correction_result.json').read_text(encoding='utf-8'))
+    except FileNotFoundError:
+        return None
+    ok = g2_replay_result()
+    if g1.get('outcome') != 'committed' or not ok:
+        return None
+    g2 = ok[1]
+    return max(g1['finished_utc'], g2['finished_utc'])
+
+
+def repaired_note():
+    g1 = E / 'repair_p32' / 'correction_result.json'
+    if g1.exists():
+        r = load_json(g1)
+        return f"G1 single-row correction: {r['outcome']}, {r['row_count']} row ({r['finished_utc']}); see repair_p32/CASE.md"
+    return 'no (see PENDING_HUMAN.md T4)'
+
+
+def run_note(run, runs, summary, corrected=None):
     if run == runs[0]:
         return 'before D9 (no checkpoint hashes)'
+    after = ' (after the G1 correction and G2 replay)' if corrected and summary.get('started_utc', '') > corrected else ''
     if summary.get('scan_mode') == 'incremental':
         used = summary.get('anchor_status_counts', {}).get('used', 0)
-        return f'D28 incremental scan; {used} proposals resumed from a stored anchor' if used else 'D28 incremental scan; no anchors yet (seeds them)'
-    return 'after D9 (hashes + indexer confirmations)'
+        return (f'D28 incremental scan; {used} proposals resumed from a stored anchor' if used else 'D28 incremental scan; no anchors yet (seeds them)') + after
+    return 'after D9 (hashes + indexer confirmations)' + after
 
 
 def unverified_cause(report):
@@ -88,7 +121,7 @@ def unverified_cause(report):
     fields = {c['field'] for c in bad}
     mism = sorted({c['field'] for c in bad if c['status'] == 'mismatched'})
     if mism:
-        t4 = (' (phantom assignment row 196 from a reverted transaction; T4, repair not approved)'
+        t4 = (' (phantom assignment row 196 from a reverted transaction; see repair_p32/CASE.md)'
               if 'public.proposal_assignments.count' in mism and report.get('on_chain_id') == '32' else '')
         causes.append('SQL/chain divergence in ' + ', '.join(mism) + t4)
     scan = report.get('event_scan') or {}
@@ -98,7 +131,7 @@ def unverified_cause(report):
     elif scan.get('status') == 'unavailable':
         causes.append('event scan unavailable: ' + (scan.get('reason') or ''))
     if {'winning_option', 'tied'} & fields:
-        causes.append('winning_option/tied NULL in SQL (finalized before commit e0a35f6; backfill replay not approved)')
+        causes.append('winning_option/tied NULL in SQL (finalized before commit e0a35f6; see replay_backfill_g2)')
     rest = sorted(f for f in fields if f not in {'winning_option', 'tied', 'governance_events.historical_coverage', *mism})
     if rest:
         causes.append('other unverified fields: ' + ', '.join(rest))
@@ -120,6 +153,9 @@ WRITER_TABLES = {
     'slither_findings.csv': (['impact', 'detector'], 'packages/contracts/reports/slither/slither-report.json'),
     'human_adjudication_h1_status.csv': ([], 'research_evaluation/human_adjudication_v2/answer_adjudication_h1/SAMPLE_MANIFEST.json'),
     'proposal32_assignment_divergence.csv': (['on_chain_id'], 'research_evaluation/proposal32_repair_t4/before/*.json'),
+    'proposal32_repair.csv': (['phase'], 'research_evaluation/repair_p32/correction_result.json, {before,after}/db_state.json, verifier_report.json, reverted_tx_check.json'),
+    'winner_tie_backfill.csv': (['on_chain_id'], 'research_evaluation/replay_backfill_g2/diff.json; chain values from the latest full-scan run verifier_reports.json'),
+    'winner_tie_backfill_summary.csv': ([], 'research_evaluation/replay_backfill_g2/replay_result.json, diff.json'),
     'repeated_live_verifier_summary.csv': ([], 'research_evaluation/live_verifier_repeated_t7/snapshots/<newest>/summary.json'),
     'repeated_live_verifier_runs.csv': (['run'], 'research_evaluation/live_verifier_repeated_t7/snapshots/<newest>/summary_runs.csv'),
     'hardware.csv': (['file'], 'CYBERDAO_FINAL_Q1_RESULTS/**/hardware_*.json'),
@@ -148,6 +184,16 @@ HEADLINES = [
     ('Proposal 32 MemberAssigned events on chain', 'proposal32_assignment_divergence.csv', {}, 'member_assigned_events'),
     ('Phantom assignment rows, all proposals', 'proposal32_assignment_divergence.csv', {}, 'phantom_rows_all_proposals'),
     ('Active assignments checked, all proposals', 'proposal32_assignment_divergence.csv', {}, 'active_assignments_all_proposals'),
+    ('G1 correction: rows changed', 'proposal32_repair.csv', {'phase': 'after'}, 'correction_row_count'),
+    ('G1 proposal 32 active assignments in SQL, before', 'proposal32_repair.csv', {'phase': 'before'}, 'active_assignments_sql'),
+    ('G1 proposal 32 active assignments in SQL, after', 'proposal32_repair.csv', {'phase': 'after'}, 'active_assignments_sql'),
+    ('G1 proposal 32 assigned members on chain, after', 'proposal32_repair.csv', {'phase': 'after'}, 'member_assigned_on_chain'),
+    ('G1 assignment rows checked against chain receipts, after', 'proposal32_repair.csv', {'phase': 'after'}, 'all_rows_checked'),
+    ('G1 active assignment rows from a reverted transaction, after', 'proposal32_repair.csv', {'phase': 'after'}, 'active_rows_from_reverted_tx'),
+    ('G2 finalized proposals with winner/tie filled (of 6)', 'winner_tie_backfill_summary.csv', {}, 'targets_filled'),
+    ('G2 compared-field changes on the 34 other proposals', 'winner_tie_backfill_summary.csv', {}, 'compared_changes_other_proposals'),
+    ('G2 compared-field changes on the 6 targets besides winner/tie (finalized_at)', 'winner_tie_backfill_summary.csv', {}, 'compared_changes_targets_besides_winner_tie'),
+    ('G2 replay duration (s)', 'winner_tie_backfill_summary.csv', {}, 'replay_duration_s'),
     ('T7 hourly runs completed (snapshot)', 'repeated_live_verifier_summary.csv', {}, 'runs_completed'),
     ('T7 hourly slots missed (snapshot)', 'repeated_live_verifier_summary.csv', {}, 'slots_missed'),
     ('T7 verified rate, all proposal-verifications', 'repeated_live_verifier_summary.csv', {}, 'verified_rate'),
@@ -214,6 +260,7 @@ def main():
 
     # 1. Live verifier (D5, D9)
     runs = sorted(p for p in (E / 'live_verifier_v1').glob('run_*') if p.is_dir())
+    corrected = data_corrected_utc()
     rows, comparison = [], []
     for run in runs:
         s, m = load_json(run / 'summary.json'), load_json(run / 'RUN_MANIFEST.json')
@@ -235,7 +282,7 @@ def main():
                            'max_duration_s': round(max(dur), 3) if dur else '',
                            'run_wall_s': round((datetime.datetime.fromisoformat(s['finished_utc'].replace('Z', '+00:00'))
                                                 - datetime.datetime.fromisoformat(s['started_utc'].replace('Z', '+00:00'))).total_seconds(), 1),
-                           'note': run_note(run, runs, s)})
+                           'note': run_note(run, runs, s, corrected)})
         rows.append({'run': run.name, 'started_utc': s['started_utc'], 'proposals': s['proposals_n'], 'finality_depth': s['finality_depth'],
                      **{f'{k}_n': s['outcome_counts'].get(k, 0) for k in ('verified', 'unverified', 'mismatched')},
                      'pin_indexer_checkpoint_n': s['pin_source_counts'].get('indexer_checkpoint', 0),
@@ -244,7 +291,7 @@ def main():
                      'event_scan_partial_n': s['event_scan_status_counts'].get('partial', 0),
                      'staleness_min': s['staleness_blocks']['min'], 'staleness_max': s['staleness_blocks']['max'],
                      'verifier_commit': m['verifier']['last_commit_touching_verifier'],
-                     'note': run_note(run, runs, s),
+                     'note': run_note(run, runs, s, corrected),
                      'loaded_verifier_sha256': m['verifier'].get('compiled_sha256') or ''})
         made.append(write(f'live_verifier_{run.name}_per_proposal.csv', per_rows))
     made.append(write('live_verifier_runs.csv', rows))
@@ -358,12 +405,64 @@ def main():
             'phantom_tx_logs': receipt['logs'], 'sql_chain_transactions_status': next(t['receipt_status'] for t in rows_db['chain_transactions'] if t['transaction_hash'] == receipt['transaction_hash']),
             'verifier_status': report['status'], 'verifier_mismatched_fields': '; '.join(c['field'] for c in mism),
             'active_assignments_all_proposals': scope['active_assignments'], 'phantom_rows_all_proposals': len(scope['without_active_chain_event']),
-            'repaired': 'no (see PENDING_HUMAN.md T4)'}]))
+            'repaired': repaired_note()}]))
+
+    # 8b'. Proposal 32 correction (G1): before/after of the approved single-row update
+    g1 = E / 'repair_p32'
+    if (g1 / 'correction_result.json').exists():
+        res = load_json(g1 / 'correction_result.json')
+        rows = []
+        for phase in ('before', 'after'):
+            st = load_json(g1 / phase / 'db_state.json')
+            rep = load_json(g1 / phase / 'verifier_report.json')['report']
+            chk = load_json(g1 / phase / 'reverted_tx_check.json')
+            rows.append({'phase': phase, 'captured_utc': st['captured_utc'], 'assignment_rows': len(st['proposal_assignments']),
+                         'active_assignments_sql': st['active_assignment_count'],
+                         'member_assigned_on_chain': rep['proposal']['assignedMemberCount'],
+                         'verifier_status': rep['status'], 'verifier_pin_block': rep['block_number'],
+                         'verifier_mismatched_fields': '; '.join(c['field'] for c in rep['comparisons'] if c['status'] == 'mismatched'),
+                         'all_rows_checked': chk['rows_checked'], 'all_rows_active': chk['active_rows'],
+                         'rows_from_reverted_tx': len(chk['reverted_rows']), 'active_rows_from_reverted_tx': len(chk['reverted_active_rows']),
+                         'rows_unresolved_receipt': len(chk['unresolved_rows']),
+                         'correction_outcome': res['outcome'] if phase == 'after' else '',
+                         'correction_row_count': res['row_count'] if phase == 'after' else ''})
+        made.append(write('proposal32_repair.csv', rows))
+
+    # 8e. Winner/tie backfill (G2): the six finalized proposals, SQL before/after vs chain
+    g2 = E / 'replay_backfill_g2'
+    if (g2 / 'diff.json').exists():
+        d = load_json(g2 / 'diff.json')
+        rep_run = load_json(g2_replay_result()[0])
+        chain = {}
+        if full:
+            for report in load_json(full[-1] / 'verifier_reports.json'):
+                if (report.get('proposal') or {}).get('finalized'):
+                    chain[report['on_chain_id']] = report['proposal']
+        rows = []
+        for t in d['targets']:
+            c = chain.get(t['on_chain_id'], {})
+            rows.append({'on_chain_id': t['on_chain_id'],
+                         'winning_option_before': '' if t['before']['winning_option'] is None else t['before']['winning_option'],
+                         'tied_before': '' if t['before']['tied'] is None else t['before']['tied'],
+                         'winning_option_after': t['after']['winning_option'], 'tied_after': t['after']['tied'],
+                         'winning_option_chain': c.get('winningOption', ''), 'tied_chain': c.get('tied', ''),
+                         'chain_run': full[-1].name if c else '',
+                         'matches_chain': (str(t['after']['winning_option']) == str(c.get('winningOption')) and t['after']['tied'] == c.get('tied')) if c else ''})
+        made.append(write('winner_tie_backfill.csv', rows))
+        made.append(write('winner_tie_backfill_summary.csv', [{
+            'replay_http_status': rep_run['http_status'], 'replay_duration_s': rep_run['duration_s'],
+            'proposals_compared': d['proposals_after'], 'targets_filled': sum(t['filled'] for t in d['targets']),
+            'expected_changes': len(d['expected_changes']),
+            'compared_changes_other_proposals': sum(1 for c in d['unexpected_compared_changes'] if str(c['on_chain_id']) not in {t['on_chain_id'] for t in d['targets']}),
+            'compared_changes_targets_besides_winner_tie': sum(1 for c in d['unexpected_compared_changes'] if str(c['on_chain_id']) in {t['on_chain_id'] for t in d['targets']}),
+            'compared_changes_targets_fields': ' '.join(sorted({c['field'] for c in d['unexpected_compared_changes'] if str(c['on_chain_id']) in {t['on_chain_id'] for t in d['targets']}})),
+            'non_compared_changes': len(d['other_changes'])}]))
 
     # 8c. Unverified live proposals (T5)
     t5 = E / 'live_unverified_t5'
     if t5.exists():
-        notes.append('T5: 6 finalized proposals have NULL winning_option/tied in SQL (pre-e0a35f6 data); full replay pending human approval')
+        if not (E / 'replay_backfill_g2' / 'diff.json').exists():
+            notes.append('T5: 6 finalized proposals have NULL winning_option/tied in SQL (pre-e0a35f6 data); full replay pending human approval')
 
     # 8d. Repeated live verification (T7)
     # Read from the newest committed snapshot (F5); the live summary files are git-ignored.

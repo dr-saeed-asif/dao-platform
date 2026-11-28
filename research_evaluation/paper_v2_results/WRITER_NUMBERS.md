@@ -33,12 +33,22 @@ reference match is not whole-answer correctness; failed and timed-out answers st
 | Proposal 32 MemberAssigned events on chain | 9 | `tables/proposal32_assignment_divergence.csv` | only row | `member_assigned_events` |
 | Phantom assignment rows, all proposals | 1 | `tables/proposal32_assignment_divergence.csv` | only row | `phantom_rows_all_proposals` |
 | Active assignments checked, all proposals | 109 | `tables/proposal32_assignment_divergence.csv` | only row | `active_assignments_all_proposals` |
-| T7 hourly runs completed (snapshot) | 20 | `tables/repeated_live_verifier_summary.csv` | only row | `runs_completed` |
+| G1 correction: rows changed | 1 | `tables/proposal32_repair.csv` | phase=after | `correction_row_count` |
+| G1 proposal 32 active assignments in SQL, before | 10 | `tables/proposal32_repair.csv` | phase=before | `active_assignments_sql` |
+| G1 proposal 32 active assignments in SQL, after | 9 | `tables/proposal32_repair.csv` | phase=after | `active_assignments_sql` |
+| G1 proposal 32 assigned members on chain, after | 9 | `tables/proposal32_repair.csv` | phase=after | `member_assigned_on_chain` |
+| G1 assignment rows checked against chain receipts, after | 111 | `tables/proposal32_repair.csv` | phase=after | `all_rows_checked` |
+| G1 active assignment rows from a reverted transaction, after | 0 | `tables/proposal32_repair.csv` | phase=after | `active_rows_from_reverted_tx` |
+| G2 finalized proposals with winner/tie filled (of 6) | 6 | `tables/winner_tie_backfill_summary.csv` | only row | `targets_filled` |
+| G2 compared-field changes on the 34 other proposals | 0 | `tables/winner_tie_backfill_summary.csv` | only row | `compared_changes_other_proposals` |
+| G2 compared-field changes on the 6 targets besides winner/tie (finalized_at) | 6 | `tables/winner_tie_backfill_summary.csv` | only row | `compared_changes_targets_besides_winner_tie` |
+| G2 replay duration (s) | 931.062 | `tables/winner_tie_backfill_summary.csv` | only row | `replay_duration_s` |
+| T7 hourly runs completed (snapshot) | 25 | `tables/repeated_live_verifier_summary.csv` | only row | `runs_completed` |
 | T7 hourly slots missed (snapshot) | 0 | `tables/repeated_live_verifier_summary.csv` | only row | `slots_missed` |
-| T7 verified rate, all proposal-verifications | 0.575 | `tables/repeated_live_verifier_summary.csv` | only row | `verified_rate` |
-| T7 median staleness (blocks) | 18.0 | `tables/repeated_live_verifier_summary.csv` | only row | `median_staleness_blocks` |
-| T7 median / p95 duration per proposal (s): median | 13.658 | `tables/repeated_live_verifier_summary.csv` | only row | `median_duration_s` |
-| T7 median / p95 duration per proposal (s): p95 | 33.17 | `tables/repeated_live_verifier_summary.csv` | only row | `p95_duration_s` |
+| T7 verified rate, all proposal-verifications | 0.58 | `tables/repeated_live_verifier_summary.csv` | only row | `verified_rate` |
+| T7 median staleness (blocks) | 18 | `tables/repeated_live_verifier_summary.csv` | only row | `median_staleness_blocks` |
+| T7 median / p95 duration per proposal (s): median | 13.651 | `tables/repeated_live_verifier_summary.csv` | only row | `median_duration_s` |
+| T7 median / p95 duration per proposal (s): p95 | 32.635 | `tables/repeated_live_verifier_summary.csv` | only row | `p95_duration_s` |
 
 ### Live verifier runs (all runs, 40 proposals each)
 
@@ -50,6 +60,9 @@ reference match is not whole-answer correctness; failed and timed-out answers st
 | run_20261128T082140Z_depth12 | full | 23 | 16 | 1 | 39 | 12 | 0 | 13 / 20 / 26 | 706.3 |
 | run_20261128T083329Z_depth12 | incremental | 23 | 16 | 1 | 38 | 12 | 0 | 12 / 16 / 25 | 695.0 |
 | run_20261128T084506Z_depth12 | incremental | 32 | 7 | 1 | 37 | 0 | 39 | 12 / 23 / 26 | 49.8 |
+| run_20261128T123033Z_depth12 | full | 27 | 13 | 0 | 37 | 12 | 0 | 12 / 16 / 25 | 679.8 |
+| run_20261128T124217Z_depth12 | incremental | 27 | 13 | 0 | 39 | 12 | 0 | 13 / 20 / 26 | 678.7 |
+| run_20261128T125350Z_depth12 | incremental | 39 | 1 | 0 | 39 | 0 | 39 | 13 / 16 / 25 | 49.8 |
 
 Source: `tables/live_verifier_runs_comparison.csv`, columns as headed. Primary source: research_evaluation/live_verifier_v1/run_*/summary.json, verifier_results.csv.
 
@@ -181,6 +194,66 @@ Primary source: research_evaluation/live_verifier_v1/run_*/summary.json, verifie
 | run=run_20261128T084506Z_depth12, scan_mode=incremental | `median_duration_s` | 0.367 |
 | run=run_20261128T084506Z_depth12, scan_mode=incremental | `max_duration_s` | 3.976 |
 | run=run_20261128T084506Z_depth12, scan_mode=incremental | `run_wall_s` | 49.8 |
+| run=run_20261128T123033Z_depth12, scan_mode=full | `proposals` | 40 |
+| run=run_20261128T123033Z_depth12, scan_mode=full | `verified_n` | 27 |
+| run=run_20261128T123033Z_depth12, scan_mode=full | `unverified_n` | 13 |
+| run=run_20261128T123033Z_depth12, scan_mode=full | `mismatched_n` | 0 |
+| run=run_20261128T123033Z_depth12, scan_mode=full | `unavailable_n` | 0 |
+| run=run_20261128T123033Z_depth12, scan_mode=full | `exception_n` | 0 |
+| run=run_20261128T123033Z_depth12, scan_mode=full | `pin_indexer_checkpoint_n` | 37 |
+| run=run_20261128T123033Z_depth12, scan_mode=full | `pin_finalized_head_n` | 2 |
+| run=run_20261128T123033Z_depth12, scan_mode=full | `pin_operator_n` | 0 |
+| run=run_20261128T123033Z_depth12, scan_mode=full | `pin_none_n` | 1 |
+| run=run_20261128T123033Z_depth12, scan_mode=full | `event_scan_complete_n` | 27 |
+| run=run_20261128T123033Z_depth12, scan_mode=full | `event_scan_partial_n` | 12 |
+| run=run_20261128T123033Z_depth12, scan_mode=full | `anchor_used_n` | 0 |
+| run=run_20261128T123033Z_depth12, scan_mode=full | `scan_start_after_creation_n` | 0 |
+| run=run_20261128T123033Z_depth12, scan_mode=full | `staleness_min` | 12 |
+| run=run_20261128T123033Z_depth12, scan_mode=full | `staleness_median` | 16 |
+| run=run_20261128T123033Z_depth12, scan_mode=full | `staleness_max` | 25 |
+| run=run_20261128T123033Z_depth12, scan_mode=full | `median_duration_s` | 13.653 |
+| run=run_20261128T123033Z_depth12, scan_mode=full | `max_duration_s` | 29.802 |
+| run=run_20261128T123033Z_depth12, scan_mode=full | `run_wall_s` | 679.8 |
+| run=run_20261128T124217Z_depth12, scan_mode=incremental | `proposals` | 40 |
+| run=run_20261128T124217Z_depth12, scan_mode=incremental | `verified_n` | 27 |
+| run=run_20261128T124217Z_depth12, scan_mode=incremental | `unverified_n` | 13 |
+| run=run_20261128T124217Z_depth12, scan_mode=incremental | `mismatched_n` | 0 |
+| run=run_20261128T124217Z_depth12, scan_mode=incremental | `unavailable_n` | 0 |
+| run=run_20261128T124217Z_depth12, scan_mode=incremental | `exception_n` | 0 |
+| run=run_20261128T124217Z_depth12, scan_mode=incremental | `pin_indexer_checkpoint_n` | 39 |
+| run=run_20261128T124217Z_depth12, scan_mode=incremental | `pin_finalized_head_n` | 0 |
+| run=run_20261128T124217Z_depth12, scan_mode=incremental | `pin_operator_n` | 0 |
+| run=run_20261128T124217Z_depth12, scan_mode=incremental | `pin_none_n` | 1 |
+| run=run_20261128T124217Z_depth12, scan_mode=incremental | `event_scan_complete_n` | 27 |
+| run=run_20261128T124217Z_depth12, scan_mode=incremental | `event_scan_partial_n` | 12 |
+| run=run_20261128T124217Z_depth12, scan_mode=incremental | `anchor_used_n` | 0 |
+| run=run_20261128T124217Z_depth12, scan_mode=incremental | `scan_start_after_creation_n` | 0 |
+| run=run_20261128T124217Z_depth12, scan_mode=incremental | `staleness_min` | 13 |
+| run=run_20261128T124217Z_depth12, scan_mode=incremental | `staleness_median` | 20 |
+| run=run_20261128T124217Z_depth12, scan_mode=incremental | `staleness_max` | 26 |
+| run=run_20261128T124217Z_depth12, scan_mode=incremental | `median_duration_s` | 13.551 |
+| run=run_20261128T124217Z_depth12, scan_mode=incremental | `max_duration_s` | 30.399 |
+| run=run_20261128T124217Z_depth12, scan_mode=incremental | `run_wall_s` | 678.7 |
+| run=run_20261128T125350Z_depth12, scan_mode=incremental | `proposals` | 40 |
+| run=run_20261128T125350Z_depth12, scan_mode=incremental | `verified_n` | 39 |
+| run=run_20261128T125350Z_depth12, scan_mode=incremental | `unverified_n` | 1 |
+| run=run_20261128T125350Z_depth12, scan_mode=incremental | `mismatched_n` | 0 |
+| run=run_20261128T125350Z_depth12, scan_mode=incremental | `unavailable_n` | 0 |
+| run=run_20261128T125350Z_depth12, scan_mode=incremental | `exception_n` | 0 |
+| run=run_20261128T125350Z_depth12, scan_mode=incremental | `pin_indexer_checkpoint_n` | 39 |
+| run=run_20261128T125350Z_depth12, scan_mode=incremental | `pin_finalized_head_n` | 0 |
+| run=run_20261128T125350Z_depth12, scan_mode=incremental | `pin_operator_n` | 0 |
+| run=run_20261128T125350Z_depth12, scan_mode=incremental | `pin_none_n` | 1 |
+| run=run_20261128T125350Z_depth12, scan_mode=incremental | `event_scan_complete_n` | 39 |
+| run=run_20261128T125350Z_depth12, scan_mode=incremental | `event_scan_partial_n` | 0 |
+| run=run_20261128T125350Z_depth12, scan_mode=incremental | `anchor_used_n` | 39 |
+| run=run_20261128T125350Z_depth12, scan_mode=incremental | `scan_start_after_creation_n` | 39 |
+| run=run_20261128T125350Z_depth12, scan_mode=incremental | `staleness_min` | 13 |
+| run=run_20261128T125350Z_depth12, scan_mode=incremental | `staleness_median` | 16 |
+| run=run_20261128T125350Z_depth12, scan_mode=incremental | `staleness_max` | 25 |
+| run=run_20261128T125350Z_depth12, scan_mode=incremental | `median_duration_s` | 0.357 |
+| run=run_20261128T125350Z_depth12, scan_mode=incremental | `max_duration_s` | 3.955 |
+| run=run_20261128T125350Z_depth12, scan_mode=incremental | `run_wall_s` | 49.8 |
 
 ### `tables/live_verifier_not_verified_causes.csv`
 
@@ -188,75 +261,42 @@ Primary source: research_evaluation/live_verifier_v1/run_*/verifier_reports.json
 
 | Row | Column | Value |
 |---|---|---:|
-| run=run_20261128T082140Z_depth12, on_chain_id=1 | `scan_start_block` | 15465218 |
-| run=run_20261128T082140Z_depth12, on_chain_id=1 | `scanned_through` | 20465217 |
-| run=run_20261128T082140Z_depth12, on_chain_id=1 | `target_block` | 21065126 |
-| run=run_20261128T082140Z_depth12, on_chain_id=2 | `scan_start_block` | 15466203 |
-| run=run_20261128T082140Z_depth12, on_chain_id=2 | `scanned_through` | 20466202 |
-| run=run_20261128T082140Z_depth12, on_chain_id=2 | `target_block` | 21065139 |
-| run=run_20261128T082140Z_depth12, on_chain_id=3 | `scan_start_block` | 15467907 |
-| run=run_20261128T082140Z_depth12, on_chain_id=3 | `scanned_through` | 20467906 |
-| run=run_20261128T082140Z_depth12, on_chain_id=3 | `target_block` | 21065152 |
-| run=run_20261128T082140Z_depth12, on_chain_id=4 | `scan_start_block` | 15498400 |
-| run=run_20261128T082140Z_depth12, on_chain_id=4 | `scanned_through` | 20498399 |
-| run=run_20261128T082140Z_depth12, on_chain_id=4 | `target_block` | 21065166 |
-| run=run_20261128T082140Z_depth12, on_chain_id=5 | `scan_start_block` | 15500418 |
-| run=run_20261128T082140Z_depth12, on_chain_id=5 | `scanned_through` | 20500417 |
-| run=run_20261128T082140Z_depth12, on_chain_id=5 | `target_block` | 21065179 |
-| run=run_20261128T082140Z_depth12, on_chain_id=6 | `scan_start_block` | 15501352 |
-| run=run_20261128T082140Z_depth12, on_chain_id=6 | `scanned_through` | 20501351 |
-| run=run_20261128T082140Z_depth12, on_chain_id=6 | `target_block` | 21065192 |
-| run=run_20261128T082140Z_depth12, on_chain_id=7 | `scan_start_block` | 15506464 |
-| run=run_20261128T082140Z_depth12, on_chain_id=7 | `scanned_through` | 20506463 |
-| run=run_20261128T082140Z_depth12, on_chain_id=7 | `target_block` | 21065206 |
-| run=run_20261128T082140Z_depth12, on_chain_id=8 | `scan_start_block` | 15543517 |
-| run=run_20261128T082140Z_depth12, on_chain_id=8 | `scanned_through` | 20543516 |
-| run=run_20261128T082140Z_depth12, on_chain_id=8 | `target_block` | 21065219 |
-| run=run_20261128T082140Z_depth12, on_chain_id=9 | `scan_start_block` | 15545373 |
-| run=run_20261128T082140Z_depth12, on_chain_id=9 | `scanned_through` | 20545372 |
-| run=run_20261128T082140Z_depth12, on_chain_id=9 | `target_block` | 21065232 |
-| run=run_20261128T082140Z_depth12, on_chain_id=10 | `scan_start_block` | 15587963 |
-| run=run_20261128T082140Z_depth12, on_chain_id=10 | `scanned_through` | 20587962 |
-| run=run_20261128T082140Z_depth12, on_chain_id=10 | `target_block` | 21065246 |
-| run=run_20261128T082140Z_depth12, on_chain_id=11 | `scan_start_block` | 15590320 |
-| run=run_20261128T082140Z_depth12, on_chain_id=11 | `scanned_through` | 20590319 |
-| run=run_20261128T082140Z_depth12, on_chain_id=11 | `target_block` | 21065259 |
-| run=run_20261128T082140Z_depth12, on_chain_id=12 | `scan_start_block` | 15747255 |
-| run=run_20261128T082140Z_depth12, on_chain_id=12 | `scanned_through` | 20747254 |
-| run=run_20261128T082140Z_depth12, on_chain_id=12 | `target_block` | 21065272 |
-| run=run_20261128T082140Z_depth12, on_chain_id=14 | `scan_start_block` | 18735357 |
-| run=run_20261128T082140Z_depth12, on_chain_id=14 | `scanned_through` | 21065299 |
-| run=run_20261128T082140Z_depth12, on_chain_id=14 | `target_block` | 21065299 |
-| run=run_20261128T082140Z_depth12, on_chain_id=23 | `scan_start_block` | 18775387 |
-| run=run_20261128T082140Z_depth12, on_chain_id=23 | `scanned_through` | 21065352 |
-| run=run_20261128T082140Z_depth12, on_chain_id=23 | `target_block` | 21065352 |
-| run=run_20261128T082140Z_depth12, on_chain_id=32 | `scan_start_block` | 19347494 |
-| run=run_20261128T082140Z_depth12, on_chain_id=32 | `scanned_through` | 21065406 |
-| run=run_20261128T082140Z_depth12, on_chain_id=32 | `target_block` | 21065406 |
-| run=run_20261128T082140Z_depth12, on_chain_id=39 | `scan_start_block` | 19672237 |
-| run=run_20261128T082140Z_depth12, on_chain_id=39 | `scanned_through` | 21065432 |
-| run=run_20261128T082140Z_depth12, on_chain_id=39 | `target_block` | 21065432 |
-| run=run_20261128T084506Z_depth12, on_chain_id=5 | `scan_start_block` | 20500418 |
-| run=run_20261128T084506Z_depth12, on_chain_id=5 | `scanned_through` | 21065752 |
-| run=run_20261128T084506Z_depth12, on_chain_id=5 | `target_block` | 21065752 |
-| run=run_20261128T084506Z_depth12, on_chain_id=6 | `scan_start_block` | 20501352 |
-| run=run_20261128T084506Z_depth12, on_chain_id=6 | `scanned_through` | 21065752 |
-| run=run_20261128T084506Z_depth12, on_chain_id=6 | `target_block` | 21065752 |
-| run=run_20261128T084506Z_depth12, on_chain_id=7 | `scan_start_block` | 20506464 |
-| run=run_20261128T084506Z_depth12, on_chain_id=7 | `scanned_through` | 21065766 |
-| run=run_20261128T084506Z_depth12, on_chain_id=7 | `target_block` | 21065766 |
-| run=run_20261128T084506Z_depth12, on_chain_id=14 | `scan_start_block` | 21065607 |
-| run=run_20261128T084506Z_depth12, on_chain_id=14 | `scanned_through` | 21065766 |
-| run=run_20261128T084506Z_depth12, on_chain_id=14 | `target_block` | 21065766 |
-| run=run_20261128T084506Z_depth12, on_chain_id=23 | `scan_start_block` | 21065660 |
-| run=run_20261128T084506Z_depth12, on_chain_id=23 | `scanned_through` | 21065766 |
-| run=run_20261128T084506Z_depth12, on_chain_id=23 | `target_block` | 21065766 |
-| run=run_20261128T084506Z_depth12, on_chain_id=32 | `scan_start_block` | 21065713 |
-| run=run_20261128T084506Z_depth12, on_chain_id=32 | `scanned_through` | 21065766 |
-| run=run_20261128T084506Z_depth12, on_chain_id=32 | `target_block` | 21065766 |
-| run=run_20261128T084506Z_depth12, on_chain_id=39 | `scan_start_block` | 21065753 |
-| run=run_20261128T084506Z_depth12, on_chain_id=39 | `scanned_through` | 21065780 |
-| run=run_20261128T084506Z_depth12, on_chain_id=39 | `target_block` | 21065780 |
+| run=run_20261128T123033Z_depth12, on_chain_id=1 | `scan_start_block` | 15465218 |
+| run=run_20261128T123033Z_depth12, on_chain_id=1 | `scanned_through` | 20465217 |
+| run=run_20261128T123033Z_depth12, on_chain_id=1 | `target_block` | 21071766 |
+| run=run_20261128T123033Z_depth12, on_chain_id=2 | `scan_start_block` | 15466203 |
+| run=run_20261128T123033Z_depth12, on_chain_id=2 | `scanned_through` | 20466202 |
+| run=run_20261128T123033Z_depth12, on_chain_id=2 | `target_block` | 21071779 |
+| run=run_20261128T123033Z_depth12, on_chain_id=3 | `scan_start_block` | 15467907 |
+| run=run_20261128T123033Z_depth12, on_chain_id=3 | `scanned_through` | 20467906 |
+| run=run_20261128T123033Z_depth12, on_chain_id=3 | `target_block` | 21071792 |
+| run=run_20261128T123033Z_depth12, on_chain_id=4 | `scan_start_block` | 15498400 |
+| run=run_20261128T123033Z_depth12, on_chain_id=4 | `scanned_through` | 20498399 |
+| run=run_20261128T123033Z_depth12, on_chain_id=4 | `target_block` | 21071806 |
+| run=run_20261128T123033Z_depth12, on_chain_id=5 | `scan_start_block` | 15500418 |
+| run=run_20261128T123033Z_depth12, on_chain_id=5 | `scanned_through` | 20500417 |
+| run=run_20261128T123033Z_depth12, on_chain_id=5 | `target_block` | 21071819 |
+| run=run_20261128T123033Z_depth12, on_chain_id=6 | `scan_start_block` | 15501352 |
+| run=run_20261128T123033Z_depth12, on_chain_id=6 | `scanned_through` | 20501351 |
+| run=run_20261128T123033Z_depth12, on_chain_id=6 | `target_block` | 21071832 |
+| run=run_20261128T123033Z_depth12, on_chain_id=7 | `scan_start_block` | 15506464 |
+| run=run_20261128T123033Z_depth12, on_chain_id=7 | `scanned_through` | 20506463 |
+| run=run_20261128T123033Z_depth12, on_chain_id=7 | `target_block` | 21071846 |
+| run=run_20261128T123033Z_depth12, on_chain_id=8 | `scan_start_block` | 15543517 |
+| run=run_20261128T123033Z_depth12, on_chain_id=8 | `scanned_through` | 20543516 |
+| run=run_20261128T123033Z_depth12, on_chain_id=8 | `target_block` | 21071859 |
+| run=run_20261128T123033Z_depth12, on_chain_id=9 | `scan_start_block` | 15545373 |
+| run=run_20261128T123033Z_depth12, on_chain_id=9 | `scanned_through` | 20545372 |
+| run=run_20261128T123033Z_depth12, on_chain_id=9 | `target_block` | 21071872 |
+| run=run_20261128T123033Z_depth12, on_chain_id=10 | `scan_start_block` | 15587963 |
+| run=run_20261128T123033Z_depth12, on_chain_id=10 | `scanned_through` | 20587962 |
+| run=run_20261128T123033Z_depth12, on_chain_id=10 | `target_block` | 21071886 |
+| run=run_20261128T123033Z_depth12, on_chain_id=11 | `scan_start_block` | 15590320 |
+| run=run_20261128T123033Z_depth12, on_chain_id=11 | `scanned_through` | 20590319 |
+| run=run_20261128T123033Z_depth12, on_chain_id=11 | `target_block` | 21071899 |
+| run=run_20261128T123033Z_depth12, on_chain_id=12 | `scan_start_block` | 15747255 |
+| run=run_20261128T123033Z_depth12, on_chain_id=12 | `scanned_through` | 20747254 |
+| run=run_20261128T123033Z_depth12, on_chain_id=12 | `target_block` | 21071912 |
 
 ### `tables/live_finalized_proposals.csv`
 
@@ -264,18 +304,18 @@ Primary source: research_evaluation/live_verifier_v1/<latest full run>/verifier_
 
 | Row | Column | Value |
 |---|---|---:|
-| run=run_20261128T082140Z_depth12, on_chain_id=5 | `vote_count` | 0 |
-| run=run_20261128T082140Z_depth12, on_chain_id=5 | `winning_option` | 0 |
-| run=run_20261128T082140Z_depth12, on_chain_id=6 | `vote_count` | 0 |
-| run=run_20261128T082140Z_depth12, on_chain_id=6 | `winning_option` | 0 |
-| run=run_20261128T082140Z_depth12, on_chain_id=7 | `vote_count` | 1 |
-| run=run_20261128T082140Z_depth12, on_chain_id=7 | `winning_option` | 0 |
-| run=run_20261128T082140Z_depth12, on_chain_id=14 | `vote_count` | 0 |
-| run=run_20261128T082140Z_depth12, on_chain_id=14 | `winning_option` | 0 |
-| run=run_20261128T082140Z_depth12, on_chain_id=23 | `vote_count` | 3 |
-| run=run_20261128T082140Z_depth12, on_chain_id=23 | `winning_option` | 2 |
-| run=run_20261128T082140Z_depth12, on_chain_id=39 | `vote_count` | 2 |
-| run=run_20261128T082140Z_depth12, on_chain_id=39 | `winning_option` | 0 |
+| run=run_20261128T123033Z_depth12, on_chain_id=5 | `vote_count` | 0 |
+| run=run_20261128T123033Z_depth12, on_chain_id=5 | `winning_option` | 0 |
+| run=run_20261128T123033Z_depth12, on_chain_id=6 | `vote_count` | 0 |
+| run=run_20261128T123033Z_depth12, on_chain_id=6 | `winning_option` | 0 |
+| run=run_20261128T123033Z_depth12, on_chain_id=7 | `vote_count` | 1 |
+| run=run_20261128T123033Z_depth12, on_chain_id=7 | `winning_option` | 0 |
+| run=run_20261128T123033Z_depth12, on_chain_id=14 | `vote_count` | 0 |
+| run=run_20261128T123033Z_depth12, on_chain_id=14 | `winning_option` | 0 |
+| run=run_20261128T123033Z_depth12, on_chain_id=23 | `vote_count` | 3 |
+| run=run_20261128T123033Z_depth12, on_chain_id=23 | `winning_option` | 2 |
+| run=run_20261128T123033Z_depth12, on_chain_id=39 | `vote_count` | 2 |
+| run=run_20261128T123033Z_depth12, on_chain_id=39 | `winning_option` | 0 |
 
 ### `tables/proxy_vs_strict.csv`
 
@@ -695,21 +735,81 @@ Primary source: research_evaluation/proposal32_repair_t4/before/*.json.
 | on_chain_id=32 | `active_assignments_all_proposals` | 109 |
 | on_chain_id=32 | `phantom_rows_all_proposals` | 1 |
 
+### `tables/proposal32_repair.csv`
+
+Primary source: research_evaluation/repair_p32/correction_result.json, {before,after}/db_state.json, verifier_report.json, reverted_tx_check.json.
+
+| Row | Column | Value |
+|---|---|---:|
+| phase=before | `assignment_rows` | 10 |
+| phase=before | `active_assignments_sql` | 10 |
+| phase=before | `member_assigned_on_chain` | 9 |
+| phase=before | `verifier_pin_block` | 21070852 |
+| phase=before | `all_rows_checked` | 111 |
+| phase=before | `all_rows_active` | 109 |
+| phase=before | `rows_from_reverted_tx` | 1 |
+| phase=before | `active_rows_from_reverted_tx` | 1 |
+| phase=before | `rows_unresolved_receipt` | 0 |
+| phase=after | `assignment_rows` | 10 |
+| phase=after | `active_assignments_sql` | 9 |
+| phase=after | `member_assigned_on_chain` | 9 |
+| phase=after | `verifier_pin_block` | 21070864 |
+| phase=after | `all_rows_checked` | 111 |
+| phase=after | `all_rows_active` | 108 |
+| phase=after | `rows_from_reverted_tx` | 1 |
+| phase=after | `active_rows_from_reverted_tx` | 0 |
+| phase=after | `rows_unresolved_receipt` | 0 |
+| phase=after | `correction_row_count` | 1 |
+
+### `tables/winner_tie_backfill.csv`
+
+Primary source: research_evaluation/replay_backfill_g2/diff.json; chain values from the latest full-scan run verifier_reports.json.
+
+| Row | Column | Value |
+|---|---|---:|
+| on_chain_id=5 | `winning_option_after` | 0 |
+| on_chain_id=5 | `winning_option_chain` | 0 |
+| on_chain_id=6 | `winning_option_after` | 0 |
+| on_chain_id=6 | `winning_option_chain` | 0 |
+| on_chain_id=7 | `winning_option_after` | 0 |
+| on_chain_id=7 | `winning_option_chain` | 0 |
+| on_chain_id=14 | `winning_option_after` | 0 |
+| on_chain_id=14 | `winning_option_chain` | 0 |
+| on_chain_id=23 | `winning_option_after` | 2 |
+| on_chain_id=23 | `winning_option_chain` | 2 |
+| on_chain_id=39 | `winning_option_after` | 0 |
+| on_chain_id=39 | `winning_option_chain` | 0 |
+
+### `tables/winner_tie_backfill_summary.csv`
+
+Primary source: research_evaluation/replay_backfill_g2/replay_result.json, diff.json.
+
+| Row | Column | Value |
+|---|---|---:|
+| row 1 | `replay_http_status` | 201 |
+| row 1 | `replay_duration_s` | 931.062 |
+| row 1 | `proposals_compared` | 40 |
+| row 1 | `targets_filled` | 6 |
+| row 1 | `expected_changes` | 12 |
+| row 1 | `compared_changes_other_proposals` | 0 |
+| row 1 | `compared_changes_targets_besides_winner_tie` | 6 |
+| row 1 | `non_compared_changes` | 8 |
+
 ### `tables/repeated_live_verifier_summary.csv`
 
 Primary source: research_evaluation/live_verifier_repeated_t7/snapshots/<newest>/summary.json.
 
 | Row | Column | Value |
 |---|---|---:|
-| row 1 | `runs_completed` | 20 |
-| row 1 | `slots_scheduled_so_far` | 20 |
+| row 1 | `runs_completed` | 25 |
+| row 1 | `slots_scheduled_so_far` | 25 |
 | row 1 | `slots_missed` | 0 |
 | row 1 | `slots_failed` | 0 |
-| row 1 | `proposals` | 800 |
-| row 1 | `verified_rate` | 0.575 |
-| row 1 | `median_staleness_blocks` | 18.0 |
-| row 1 | `median_duration_s` | 13.658 |
-| row 1 | `p95_duration_s` | 33.17 |
+| row 1 | `proposals` | 1000 |
+| row 1 | `verified_rate` | 0.58 |
+| row 1 | `median_staleness_blocks` | 18 |
+| row 1 | `median_duration_s` | 13.651 |
+| row 1 | `p95_duration_s` | 32.635 |
 
 ### `tables/repeated_live_verifier_runs.csv`
 
@@ -877,6 +977,44 @@ Primary source: research_evaluation/live_verifier_repeated_t7/snapshots/<newest>
 | run=run_20261128T080103Z_depth12 | `unverified_n` | 16 |
 | run=run_20261128T080103Z_depth12 | `verified_n` | 23 |
 | run=run_20261128T080103Z_depth12 | `verified_rate` | 0.575 |
+| run=run_20261128T090101Z_depth12 | `median_duration_s` | 13.618 |
+| run=run_20261128T090101Z_depth12 | `median_staleness_blocks` | 21 |
+| run=run_20261128T090101Z_depth12 | `mismatched_n` | 1 |
+| run=run_20261128T090101Z_depth12 | `p95_duration_s` | 29.532 |
+| run=run_20261128T090101Z_depth12 | `proposals` | 40 |
+| run=run_20261128T090101Z_depth12 | `unverified_n` | 16 |
+| run=run_20261128T090101Z_depth12 | `verified_n` | 23 |
+| run=run_20261128T090101Z_depth12 | `verified_rate` | 0.575 |
+| run=run_20261128T100101Z_depth12 | `median_duration_s` | 13.689 |
+| run=run_20261128T100101Z_depth12 | `median_staleness_blocks` | 22 |
+| run=run_20261128T100101Z_depth12 | `mismatched_n` | 1 |
+| run=run_20261128T100101Z_depth12 | `p95_duration_s` | 29.83 |
+| run=run_20261128T100101Z_depth12 | `proposals` | 40 |
+| run=run_20261128T100101Z_depth12 | `unverified_n` | 16 |
+| run=run_20261128T100101Z_depth12 | `verified_n` | 23 |
+| run=run_20261128T100101Z_depth12 | `verified_rate` | 0.575 |
+| run=run_20261128T110101Z_depth12 | `median_duration_s` | 13.695 |
+| run=run_20261128T110101Z_depth12 | `median_staleness_blocks` | 18 |
+| run=run_20261128T110101Z_depth12 | `mismatched_n` | 1 |
+| run=run_20261128T110101Z_depth12 | `p95_duration_s` | 29.852 |
+| run=run_20261128T110101Z_depth12 | `proposals` | 40 |
+| run=run_20261128T110101Z_depth12 | `unverified_n` | 16 |
+| run=run_20261128T110101Z_depth12 | `verified_n` | 23 |
+| run=run_20261128T110101Z_depth12 | `verified_rate` | 0.575 |
+| run=run_20261128T120102Z_depth12 | `median_duration_s` | 13.722 |
+| run=run_20261128T120102Z_depth12 | `median_staleness_blocks` | 21 |
+| run=run_20261128T120102Z_depth12 | `p95_duration_s` | 30.275 |
+| run=run_20261128T120102Z_depth12 | `proposals` | 40 |
+| run=run_20261128T120102Z_depth12 | `unverified_n` | 16 |
+| run=run_20261128T120102Z_depth12 | `verified_n` | 24 |
+| run=run_20261128T120102Z_depth12 | `verified_rate` | 0.6 |
+| run=run_20261128T130101Z_depth12 | `median_duration_s` | 13.619 |
+| run=run_20261128T130101Z_depth12 | `median_staleness_blocks` | 17 |
+| run=run_20261128T130101Z_depth12 | `p95_duration_s` | 29.812 |
+| run=run_20261128T130101Z_depth12 | `proposals` | 40 |
+| run=run_20261128T130101Z_depth12 | `unverified_n` | 13 |
+| run=run_20261128T130101Z_depth12 | `verified_n` | 27 |
+| run=run_20261128T130101Z_depth12 | `verified_rate` | 0.675 |
 
 ### `tables/hardware.csv`
 

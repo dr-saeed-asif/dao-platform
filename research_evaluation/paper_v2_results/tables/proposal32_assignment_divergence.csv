@@ -1,2 +1,2 @@
 proposal_id,on_chain_id,active_assignments_sql,member_assigned_events,phantom_row_id,phantom_tx,phantom_tx_receipt_status,phantom_tx_logs,sql_chain_transactions_status,verifier_status,verifier_mismatched_fields,active_assignments_all_proposals,phantom_rows_all_proposals,repaired
-d79ac7ba-c040-4e5e-9ee5-ebdbfa1d5a21,32,10,9,196,0xd5110675bec8f4a3d11597a7ab480250e352961de346fc63a67b6661f3d09957,0x0,0,CONFIRMED,mismatched,public.proposal_assignments.count,109,1,no (see PENDING_HUMAN.md T4)
+d79ac7ba-c040-4e5e-9ee5-ebdbfa1d5a21,32,10,9,196,0xd5110675bec8f4a3d11597a7ab480250e352961de346fc63a67b6661f3d09957,0x0,0,CONFIRMED,mismatched,public.proposal_assignments.count,109,1,"G1 single-row correction: committed, 1 row (2026-11-28T11:56:39.928Z); see repair_p32/CASE.md"

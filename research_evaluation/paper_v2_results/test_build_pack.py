@@ -57,6 +57,22 @@ class RunNotes(unittest.TestCase):
         self.assertIn('12 proposals resumed', bp.run_note('r3', runs, {'scan_mode': 'incremental', 'anchor_status_counts': {'used': 12}}))
         self.assertEqual(bp.scan_mode({}), 'full (pre-D28 runner)')
 
+    def test_after_data_correction(self):
+        runs = ['r1', 'r2', 'r3']
+        corrected = '2026-11-28T13:00:00.000Z'
+        self.assertEqual(bp.run_note('r2', runs, {'scan_mode': 'full', 'started_utc': '2026-11-28T12:00:00.000Z'}, corrected),
+                         'after D9 (hashes + indexer confirmations)')
+        self.assertEqual(bp.run_note('r2', runs, {'scan_mode': 'full', 'started_utc': '2026-11-28T13:05:00.000Z'}, corrected),
+                         'after D9 (hashes + indexer confirmations) (after the G1 correction and G2 replay)')
+        self.assertTrue(bp.run_note('r3', runs, {'scan_mode': 'incremental', 'started_utc': '2026-11-28T14:00:00Z',
+                                                 'anchor_status_counts': {'used': 3}}, corrected).endswith('(after the G1 correction and G2 replay)'))
+        self.assertNotIn('after the G1', bp.run_note('r2', runs, {'scan_mode': 'full', 'started_utc': '2026-11-28T14:00:00Z'}, None))
+
+    def test_cause_text_no_longer_says_not_approved(self):
+        r = report(status='mismatched', on_chain_id='32', comparisons=[{'field': 'public.proposal_assignments.count', 'status': 'mismatched'},
+                                                                      {'field': 'tied', 'status': 'unverified'}])
+        self.assertNotIn('not approved', bp.unverified_cause(r))
+
 
 
 class WriterNumbers(unittest.TestCase):

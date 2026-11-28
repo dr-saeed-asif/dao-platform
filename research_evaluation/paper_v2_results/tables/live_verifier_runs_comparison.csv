@@ -5,3 +5,6 @@ run_20261127T124757Z_depth12,2026-11-27T12:47:57.114Z,full (pre-D28 runner),40,2
 run_20261128T082140Z_depth12,2026-11-28T08:21:40.223Z,full,40,23,16,1,0,0,39,0,0,1,27,12,0,0,13,20,26,13.815,31.93,706.3,after D9 (hashes + indexer confirmations)
 run_20261128T083329Z_depth12,2026-11-28T08:33:29.622Z,incremental,40,23,16,1,0,0,38,1,0,1,27,12,0,0,12,16,25,13.651,31.049,695.0,D28 incremental scan; no anchors yet (seeds them)
 run_20261128T084506Z_depth12,2026-11-28T08:45:06.954Z,incremental,40,32,7,1,0,0,37,2,0,1,39,0,39,39,12,23,26,0.367,3.976,49.8,D28 incremental scan; 39 proposals resumed from a stored anchor
+run_20261128T123033Z_depth12,2026-11-28T12:30:33.957Z,full,40,27,13,0,0,0,37,2,0,1,27,12,0,0,12,16,25,13.653,29.802,679.8,after D9 (hashes + indexer confirmations) (after the G1 correction and G2 replay)
+run_20261128T124217Z_depth12,2026-11-28T12:42:17.891Z,incremental,40,27,13,0,0,0,39,0,0,1,27,12,0,0,13,20,26,13.551,30.399,678.7,D28 incremental scan; no anchors yet (seeds them) (after the G1 correction and G2 replay)
+run_20261128T125350Z_depth12,2026-11-28T12:53:50.014Z,incremental,40,39,1,0,0,0,39,0,0,1,39,0,39,39,13,16,25,0.357,3.955,49.8,D28 incremental scan; 39 proposals resumed from a stored anchor (after the G1 correction and G2 replay)

@@ -1,0 +1,2 @@
+replay_http_status,replay_duration_s,proposals_compared,targets_filled,expected_changes,compared_changes_other_proposals,compared_changes_targets_besides_winner_tie,compared_changes_targets_fields,non_compared_changes
+201,931.062,40,6,12,0,6,finalized_at,8

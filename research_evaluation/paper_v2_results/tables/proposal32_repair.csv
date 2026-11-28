@@ -1,0 +1,3 @@
+phase,captured_utc,assignment_rows,active_assignments_sql,member_assigned_on_chain,verifier_status,verifier_pin_block,verifier_mismatched_fields,all_rows_checked,all_rows_active,rows_from_reverted_tx,active_rows_from_reverted_tx,rows_unresolved_receipt,correction_outcome,correction_row_count
+before,2026-11-28T11:56:19.005Z,10,10,9,mismatched,21070852,public.proposal_assignments.count,111,109,1,1,0,,
+after,2026-11-28T11:56:44.308Z,10,9,9,verified,21070864,,111,108,1,0,0,committed,1
