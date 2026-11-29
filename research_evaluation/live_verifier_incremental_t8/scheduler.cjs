@@ -16,7 +16,7 @@
 // missed, and refuses to start if another scheduler on this folder is alive.
 //
 // Options (tests use them): --end-utc --interval-s 3600 --offset-s 1800 --depth 12 --state-dir <dir>
-//   --t7-state <file> --t7-wait-max-s 2700 --anchor-dir <dir> --first-utc <iso> --command-json '["node","-e","..."]'
+//   --t7-state <file> --t7-wait-max-s 2700 --late-max-s 600 --settle-s 20 --anchor-dir <dir> --first-utc <iso> --command-json '["node","-e","..."]'
 const fs = require('node:fs'), path = require('node:path'), { spawn } = require('node:child_process');
 const { writeFor, digest } = require('./anchor_ages.cjs');
 
@@ -29,6 +29,11 @@ const INTERVAL_MS = Number(opt('--interval-s', '3600')) * 1000;
 const OFFSET_MS = Number(opt('--offset-s', '1800')) * 1000;
 const DEPTH = opt('--depth', '12');
 const T7_WAIT_MAX_MS = Number(opt('--t7-wait-max-s', '2700')) * 1000;
+// A slot reached more than LATE_MAX after its due time (host asleep) is recorded as missed, not run late:
+// a late T8 run could collide with T7, which also resumes after a wake. SETTLE lets T7 record its own
+// resumed run before T8 checks it.
+const LATE_MAX_MS = Number(opt('--late-max-s', '600')) * 1000;
+const SETTLE_MS = Number(opt('--settle-s', '20')) * 1000;
 const T7_STATE = path.resolve(opt('--t7-state', path.join(ROOT, 'research_evaluation/live_verifier_repeated_t7/state.json')));
 const ANCHORS = path.resolve(opt('--anchor-dir', path.join(DIR, 'anchors')));
 const RUNNER = path.join(ROOT, 'research_evaluation/live_verifier_v1/run_live_verifier.cjs');
@@ -37,9 +42,11 @@ const RUNS = path.join(DIR, 'runs'), LOGS = path.join(DIR, 'logs'), STATE = path
 if (!Number.isFinite(END) || !(INTERVAL_MS > 0) || !(OFFSET_MS >= 0)) throw Error('invalid --end-utc/--interval-s/--offset-s');
 
 const readT7 = () => { try { return JSON.parse(fs.readFileSync(T7_STATE, 'utf8')); } catch { return null; } };
-const t7Running = (t7) => !!t7 && (t7.slots || []).some((x) => x.status === 'ran' && x.started_utc && !x.finished_utc);
-const overlapsT7 = (t7, from, to) => (t7?.slots || []).filter((x) => x.started_utc).some((x) => {
-  const a = Date.parse(x.started_utc), b = x.finished_utc ? Date.parse(x.finished_utc) : Date.now();
+// T7 saves a slot as {status: 'ran'} before its run and adds started_utc/finished_utc only when the run
+// ends, so a T7 run is in progress exactly when a 'ran' slot has no finished_utc.
+const t7Running = (t7) => !!t7 && (t7.slots || []).some((x) => x.status === 'ran' && !x.finished_utc);
+const overlapsT7 = (t7, from, to) => (t7?.slots || []).filter((x) => x.status === 'ran').some((x) => {
+  const a = Date.parse(x.started_utc || x.scheduled_utc), b = x.finished_utc ? Date.parse(x.finished_utc) : Date.now();
   return a < to && from < b;
 });
 
@@ -106,8 +113,15 @@ function runOnce(slot) {
       continue;
     }
     if (!(await waitUntil(due))) break;
+    if (Date.now() - due > LATE_MAX_MS) {
+      s.slots.push({ index: k, scheduled_utc: new Date(due).toISOString(), status: 'missed', reason: 'reached too late (host asleep)',
+        late_by_s: Math.round((Date.now() - due) / 1000) });
+      save();
+      continue;
+    }
     const slot = { index: k, scheduled_utc: new Date(due).toISOString(), status: 'ran' };
     const waitStart = Date.now();
+    await sleep(SETTLE_MS);
     while (t7Running(readT7()) && Date.now() - waitStart < T7_WAIT_MAX_MS) {          // never start while T7 runs
       if (fs.existsSync(STOP)) break;
       await sleep(Math.min(10_000, T7_WAIT_MAX_MS));
@@ -116,7 +130,9 @@ function runOnce(slot) {
     slot.waited_for_t7_s = Math.round((Date.now() - waitStart) / 1000);
     s.slots.push(slot);
     save();
-    await runOnce(slot);
+    const running = runOnce(slot);
+    save();                                                                          // records started_utc now
+    await running;
     slot.t7_overlap = overlapsT7(readT7(), Date.parse(slot.started_utc), Date.parse(slot.finished_utc));
     if (slot.run_dir && fs.existsSync(path.join(RUNS, slot.run_dir, 'verifier_reports.json'))) {
       try { slot.anchors = digest(writeFor(path.join(RUNS, slot.run_dir), ANCHORS)); } catch (e) { slot.anchor_ages_error = String(e).slice(0, 300); }

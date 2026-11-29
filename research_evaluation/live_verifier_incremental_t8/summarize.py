@@ -18,6 +18,26 @@ import statistics
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+T7_STATE = HERE.parent / 'live_verifier_repeated_t7' / 'state.json'
+
+
+def iso(v):
+    return datetime.datetime.fromisoformat(v.replace('Z', '+00:00'))
+
+
+def t7_overlaps(slot, t7):
+    """Whether a T8 slot's run overlapped any T7 run, from T7's state (start falls back to the scheduled time)."""
+    if not slot.get('started_utc') or not slot.get('finished_utc'):
+        return None
+    a, b = iso(slot['started_utc']), iso(slot['finished_utc'])
+    for x in (t7 or {}).get('slots', []):
+        if x.get('status') != 'ran':
+            continue
+        s = iso(x.get('started_utc') or x['scheduled_utc'])
+        e = iso(x['finished_utc']) if x.get('finished_utc') else datetime.datetime.now(datetime.timezone.utc)
+        if s < b and a < e:
+            return True
+    return False
 
 
 def p95(values):
@@ -67,6 +87,7 @@ def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument('--dir', default=str(HERE))
     p.add_argument('--out', default=None)
+    p.add_argument('--t7-state', default=str(T7_STATE))
     a = p.parse_args(argv)
     base = Path(a.dir)
     out = base
@@ -87,12 +108,15 @@ def main(argv=None):
                         'anchor_age_s_median': s['anchor_age_s']['median'], 'anchor_age_s_max': s['anchor_age_s']['max'],
                         'anchors_rejected_n': len(s['anchors_rejected']), 'anchor_ages_recorded': bool(ages)})
     slots = state.get('slots', [])
+    t7 = json.loads(Path(a.t7_state).read_text(encoding='utf8')) if Path(a.t7_state).exists() else None
+    overlap = [x['index'] for x in slots if t7_overlaps(x, t7)]
     summary = {'summarized_utc': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
                'scheduler_first_due_utc': state.get('first_due_utc'), 'scheduler_end_utc': state.get('end_utc'),
                'scan_mode': state.get('scan_mode'), 'runs_completed': len(per_run), 'slots_scheduled_so_far': len(slots),
                'slots_missed': sum(1 for x in slots if x.get('status') == 'missed'),
                'slots_failed': sum(1 for x in slots if x.get('status') == 'ran' and x.get('exit_code') not in (0, None)),
-               'slots_overlapping_t7': sum(1 for x in slots if x.get('t7_overlap')),
+               'slots_overlapping_t7_recorded_at_run_time': sum(1 for x in slots if x.get('t7_overlap')),
+               'slots_overlapping_t7': len(overlap) if t7 else None, 'slots_overlapping_t7_indexes': overlap if t7 else None,
                'scheduler_status': state.get('status'), 'overall': summarize_rows(all_rows, all_ages) if all_rows else None,
                'note': 'Each run verifies every proposal; overall pools all proposal-verifications across runs. Unverified and '
                        'mismatched outcomes stay in the denominator of verified_rate. Anchor ages are for reused anchors only.'}

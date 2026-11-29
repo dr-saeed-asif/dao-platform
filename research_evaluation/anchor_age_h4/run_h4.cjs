@@ -41,7 +41,8 @@ function inventory(dir) {
 }
 
 const busy = (states) => states.some((f) => {
-  try { return (JSON.parse(fs.readFileSync(f, 'utf8')).slots || []).some((x) => x.status === 'ran' && x.started_utc && !x.finished_utc); } catch { return false; }
+  // A scheduler saves a slot as 'ran' before its run and adds finished_utc when the run ends.
+  try { return (JSON.parse(fs.readFileSync(f, 'utf8')).slots || []).some((x) => x.status === 'ran' && !x.finished_utc); } catch { return false; }
 });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

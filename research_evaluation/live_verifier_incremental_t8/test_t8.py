@@ -35,7 +35,7 @@ class Scheduler(unittest.TestCase):
 
     def run_scheduler(self, *extra, timeout=90):
         cmd = ['node', str(HERE / 'scheduler.cjs'), '--state-dir', str(self.tmp / 't8'), '--t7-state', str(self.t7),
-               '--command-json', json.dumps(['node', FAKE]), *extra]
+               '--command-json', json.dumps(['node', FAKE]), '--settle-s', '0', *extra]
         return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
 
     def state(self):
@@ -78,7 +78,8 @@ class Scheduler(unittest.TestCase):
 
     def test_waits_while_a_t7_run_is_in_progress(self):
         now = datetime.datetime.now(datetime.timezone.utc)
-        self.t7.write_text(json.dumps({'started_utc': iso(now), 'slots': [{'index': 0, 'status': 'ran', 'started_utc': iso(now)}]}))
+        # T7's real format: a running slot is saved as 'ran' with scheduled_utc only (started/finished come at the end).
+        self.t7.write_text(json.dumps({'started_utc': iso(now), 'slots': [{'index': 0, 'status': 'ran', 'scheduled_utc': iso(now)}]}))
         r = self.run_scheduler('--first-utc', iso(now), '--end-utc', iso(now + datetime.timedelta(seconds=0.5)), '--interval-s', '1',
                                '--t7-wait-max-s', '2')
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -106,6 +107,17 @@ class Scheduler(unittest.TestCase):
         statuses = [x['status'] for x in self.state()['slots']]
         self.assertGreaterEqual(statuses.count('missed'), 8)
 
+    def test_a_slot_reached_too_late_is_missed_not_run(self):
+        now = datetime.datetime.now(datetime.timezone.utc)
+        r = self.run_scheduler('--first-utc', iso(now - datetime.timedelta(seconds=5)), '--end-utc', iso(now + datetime.timedelta(seconds=2)),
+                               '--interval-s', '30', '--late-max-s', '2')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        slot = self.state()['slots'][0]
+        self.assertEqual(slot['status'], 'missed')
+        self.assertEqual(slot['reason'], 'reached too late (host asleep)')
+        self.assertGreaterEqual(slot['late_by_s'], 4)
+        self.assertFalse((self.tmp / 't8' / 'runs').exists() and any((self.tmp / 't8' / 'runs').iterdir()))
+
 
 class Summary(unittest.TestCase):
     def test_counts_rates_and_anchor_age_distribution(self):
@@ -124,17 +136,18 @@ class Summary(unittest.TestCase):
                     w.writerows(rows)
             (tmp / 'state.json').write_text(json.dumps({'scan_mode': 'incremental', 'slots': [
                 {'status': 'ran', 'exit_code': 0, 't7_overlap': False}, {'status': 'ran', 'exit_code': 1, 't7_overlap': True}, {'status': 'missed'}]}))
-            s = summarize.main(['--dir', str(tmp), '--out', str(tmp / 'snap')])
+            s = summarize.main(['--dir', str(tmp), '--out', str(tmp / 'snap'), '--t7-state', str(tmp / 'no_t7.json')])
             o = s['overall']
             self.assertEqual(o['outcomes'], {'unverified': 1, 'verified': 3})
             self.assertEqual(o['verified_rate'], 0.75)
             self.assertEqual(o['anchor_status_counts'], {'none': 1, 'rejected': 1, 'used': 2})
             self.assertEqual(o['anchor_age_s'], {'n': 2, 'min': 3600.0, 'median': 3650.0, 'p95': 3700.0, 'max': 3700.0})
             self.assertEqual(o['anchors_rejected'], [{'on_chain_id': '1', 'reason': 'block hash not canonical'}])
-            self.assertEqual((s['slots_missed'], s['slots_failed'], s['slots_overlapping_t7']), (1, 1, 1))
+            self.assertEqual((s['slots_missed'], s['slots_failed'], s['slots_overlapping_t7_recorded_at_run_time']), (1, 1, 1))
+            self.assertIsNone(s['slots_overlapping_t7'])                      # no T7 state given
             self.assertTrue((tmp / 'snap' / 'summary_runs.csv').exists())
             with self.assertRaises(FileExistsError):
-                summarize.main(['--dir', str(tmp), '--out', str(tmp / 'snap')])
+                summarize.main(['--dir', str(tmp), '--out', str(tmp / 'snap'), '--t7-state', str(tmp / 'no_t7.json')])
         finally:
             shutil.rmtree(tmp)
 
@@ -148,3 +161,18 @@ class RunnerContract(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Overlap(unittest.TestCase):
+    def test_overlap_recomputed_from_t7_state_including_t7s_late_start_format(self):
+        t7 = {'slots': [
+            {'index': 0, 'status': 'ran', 'scheduled_utc': '2026-11-29T05:00:59.801Z', 'started_utc': '2026-11-29T06:00:29.000Z', 'finished_utc': '2026-11-29T06:12:00.000Z'},
+            {'index': 1, 'status': 'missed', 'scheduled_utc': '2026-11-29T07:00:59.801Z'},
+            {'index': 2, 'status': 'ran', 'scheduled_utc': iso(datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(minutes=5))}]}  # still running
+        ov = lambda a, b: summarize.t7_overlaps({'started_utc': a, 'finished_utc': b}, t7)
+        self.assertTrue(ov('2026-11-29T06:02:09.538Z', '2026-11-29T06:02:46.537Z'))
+        self.assertFalse(ov('2026-11-29T06:30:59.000Z', '2026-11-29T06:32:00.000Z'))
+        self.assertFalse(ov('2026-11-29T07:00:00.000Z', '2026-11-29T07:59:00.000Z'))      # a missed T7 slot is not a run
+        n = datetime.datetime.now(datetime.timezone.utc)
+        self.assertTrue(ov(iso(n - datetime.timedelta(minutes=2)), iso(n - datetime.timedelta(minutes=1))))  # in-progress T7 run, from its schedule
+        self.assertIsNone(summarize.t7_overlaps({'started_utc': None}, t7))
